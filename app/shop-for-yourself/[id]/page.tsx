@@ -7,7 +7,7 @@ import {savedDomesticFreight} from "@/lib/saved-domestic-freight";
 import ProductExperience from "@/components/ProductExperience";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
 import {isCollectedPersonalSource,findPersonalProduct,isEnrichedPersonalProduct} from "@/lib/personal-shop";
-import {photoIdentity} from "@/lib/catalogue-duplicates";
+import {rankRelated} from "@/lib/related-products";
 import {personalAll} from "@/lib/catalogue-access";
 import {getPersonalShopRates} from "@/lib/personal-shop-fx";
 import {priceAmountGbp,priceIsConverted,ratesDisclosure,shopPrice} from "@/lib/shop-price";
@@ -83,7 +83,8 @@ export default async function ShopProductPage({params,searchParams}:Params){
  const previewRows=collected&&!enrichment?.variants.length&&!source?.variants.length?personalOptionRows(await englishSupplierCopy(collected.options)):undefined;
  const allGallery=[...new Set([item.imageUrl,...(enrichment?.images||[]),...(saved?.images||[]),...(source?.images||[]),...(collected?.images||[])])];
  const gallery=collected?allGallery:allGallery.slice(0,36);
- const related=(await personalAll(audience)).filter(p=>p.id!==item.id&&p.category===item.category&&!(photoIdentity(item.imageUrl)&&photoIdentity(p.imageUrl)===photoIdentity(item.imageUrl)&&p.name.toLowerCase()===item.name.toLowerCase())&&!isUnavailableSource(p.originalUrl,hidden)).slice(0,4);
+ const recommendationRow=(p:typeof item)=>({id:p.id,title:p.name,category:p.category,url:p.originalUrl,image:p.imageUrl,price:priceAmountGbp(p,rates),product:p});
+ const related=rankRelated(recommendationRow(item),(await personalAll(audience)).map(recommendationRow),4).map(row=>row.product);
  const audienceUrl="/shop-for-yourself?audience="+audience;
  return <main className="hc-self hc-self-v2 hc-personal-product-page" data-audience={audience}>
    <Header/>
