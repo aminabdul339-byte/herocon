@@ -1,5 +1,6 @@
 import source from "@/data/shop-personal-merged.json";
 import sugarSource from "@/data/shop-personal-sugargoo.json";
+import detailPhotoRecovery from "@/data/personal-detail-photo-recovery.json";
 import englishCopy from "@/data/personal-english-copy.json";
 import collectedEnrichment from "@/data/personal-collected-enrichment.json";
 import {personalDisplayLink} from "@/lib/personal-display-link";
@@ -15,6 +16,7 @@ export type PersonalShopProduct={
  source:string;
  collectedDetails?:{sellerName?:string|null;images:string[];detailImages:string[];descriptionText:string;options:{name:string;options:{name:string;image:string|null;disabled:boolean}[]}[]};
 };
+const recoveredPhotos:Record<string,{originalUrl:string;images:string[]}>=detailPhotoRecovery;
 const translatedTitles:Record<string,string>=englishCopy.titles;
 const translatedTerms:Record<string,string>=englishCopy.terms;
 const englishTerm=(s:string)=>Object.hasOwn(translatedTerms,s)?translatedTerms[s]:s;
@@ -36,7 +38,7 @@ for(const p of parsed){
     seenLinks.has(originalUrl)||seenImages.has(p.imageUrl))continue;
  seenLinks.add(originalUrl);
  seenImages.add(p.imageUrl);
- filtered.push({...p,originalTitle:savedOriginalListingTitle("personal",p.id,originalUrl)||(p.collectedDetails?p.originalTitle:undefined)||p.name,collectedDetails:displayCollectedDetails(p.collectedDetails),name:translatedTitles[p.id]||previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
+ filtered.push({...p,originalTitle:savedOriginalListingTitle("personal",p.id,originalUrl)||(p.collectedDetails?p.originalTitle:undefined)||p.name,collectedDetails:displayCollectedDetails(p.collectedDetails&&recoveredPhotos[p.id]?.originalUrl===p.originalUrl?{...p.collectedDetails,detailImages:[...new Set([...p.collectedDetails.detailImages,...recoveredPhotos[p.id].images])]}:p.collectedDetails),name:translatedTitles[p.id]||previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
 }
 export const personalShopProducts:ReadonlyArray<PersonalShopProduct>=filtered;
 export const findPersonalProduct=(id:string)=>personalShopProducts.find(p=>p.id===id);

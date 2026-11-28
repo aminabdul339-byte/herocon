@@ -71,7 +71,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
   variantCount:source?.variants.length||saved?.variantCount,
   variants:saved?.variants,
   descriptionText:saved?.descriptionText||collected?.descriptionText,
-  detailImages:saved?.detailImages||collected?.detailImages,
+  detailImages:[...new Set([...(collected?.detailImages||[]),...(saved?.detailImages||[]),...(source?.detailImages||[])])],
   ...(collected?{colours:options(/colou?r|颜色|色号/i),sizes:options(/size|尺码|尺寸/i),styles:options(/style|款式/i),sourceSpecs:collected.options.map(g=>({name:g.name,value:g.options.map(o=>o.name).join(", ")}))}:{}),
   ...(saved?.sourceSpecs?{sourceSpecs:saved.sourceSpecs}:{}),
   originalMarketplaceUrl:item.originalUrl,

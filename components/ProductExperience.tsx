@@ -88,7 +88,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   (priceCNY!=null?dualPrice(priceCNY):cataloguePrice)):
   cataloguePrice;
  const {conflict:stockConflict,outOfStock}=supplierAvailability(source);
- const detailImages=(source?.detailImages?.length?source.detailImages:product.detailImages||[])
+ const detailImages=(customProductPath?.startsWith("/shop-for-yourself/")?[...(product.detailImages||[]),...(source?.detailImages||[])]:source?.detailImages?.length?source.detailImages:product.detailImages||[])
    .filter((url,i,all)=>all.indexOf(url)===i);
  const skuOptions=new Map<string,Set<string>>();
  for(const variant of source?.variants||[])for(const option of variant.options){
