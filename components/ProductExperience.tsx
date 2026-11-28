@@ -7,6 +7,7 @@ import ProductBuyNowLink from "@/components/ProductBuyNowLink";
 import {ExternalArrowIcon} from "@/components/ShopIcons";
 import {variantsFor} from "@/lib/catalogue";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
+import {personalDisplayLink} from "@/lib/personal-display-link";
 import {useCart,type CartItem,PENDING_CART_KEY} from "@/components/CartProvider";
 import type {Product} from "@/lib/types";
 import type {DisplaySupplierDetails} from "@/lib/marketplace-source-enrichment";
@@ -17,7 +18,7 @@ type ForexRate={rate:number;date:string};
 const formatCNY=(amount:number)=>"¥"+amount.toFixed(2);
 const formatGBP=(amount:number)=>"£"+amount.toFixed(2);
 
-export default function ProductExperience({product,id,title,images,price,buckydropEnabled=false,initialSource,initialFx,sourceLookupFailed=false,gbpOnly=false,customProductPath,fulfillbotPilotOwner=false,ownerDirectBuy=false,wholesale=false}:{product:Product;id:string;title:string;images:string[];price:string;buckydropEnabled?:boolean;initialSource?:DisplaySupplierDetails;initialFx?:ForexRate;sourceLookupFailed?:boolean;gbpOnly?:boolean;customProductPath?:string;fulfillbotPilotOwner?:boolean;ownerDirectBuy?:boolean;wholesale?:boolean}){
+export default function ProductExperience({product,id,title,images,price,buckydropEnabled=false,initialSource,initialFx,sourceLookupFailed=false,gbpOnly=false,customProductPath,fulfillbotPilotOwner=false,ownerDirectBuy=false,wholesale=false,displayListingUrl}:{product:Product;id:string;title:string;images:string[];price:string;buckydropEnabled?:boolean;initialSource?:DisplaySupplierDetails;initialFx?:ForexRate;sourceLookupFailed?:boolean;gbpOnly?:boolean;customProductPath?:string;fulfillbotPilotOwner?:boolean;ownerDirectBuy?:boolean;wholesale?:boolean;displayListingUrl?:string}){
  const router=useRouter();
  const {addItems,account,refreshAccount}=useCart();
  const originalVariants=useMemo(()=>variantsFor(product),[product]);
@@ -52,6 +53,8 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  // billable partner endpoint merely because a customer opened the product page.
  const source=initialSource||null;
  const marketplace=normalizeMarketplaceLink(product.originalMarketplaceUrl)||normalizeMarketplaceLink(source?.originalUrl);
+ const listing=marketplace||personalDisplayLink(displayListingUrl);
+ const displayOnly=Boolean(listing&&!marketplace);
  const sellerName=source?.sellerName||product.sellerName;
  const defaultSku=source?.variants.find(v=>v.stock===null||v.stock>0)||source?.variants[0];
  const sourceVariant=source?.variants.find(v=>v.skuCode===activeSku)||defaultSku;
@@ -194,7 +197,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     {outOfStock&&<p className="hc-source-unverified" role="status">Supplier reports unavailable</p>}
     <div className="hc-seller-row">
      <span className="supplier-title">{product.sourceMarketplace||source?.marketplace||"Marketplace"}{sellerName?" · "+sellerName:""}</span>
-     {marketplace&&<a className="hc-direct-link" href={marketplace} target="_blank" rel="noopener noreferrer">Original listing <ExternalArrowIcon/></a>}
+     {listing&&<a className="hc-direct-link" href={listing} target="_blank" rel="noopener noreferrer">Original listing <ExternalArrowIcon/></a>}
     </div>
     {source&&source.variants.length===0&&<p className="hc-source-unverified" role="status">No supplier options recorded. You can still plan this item in your cart.</p>}
     {source&&source.variants.length>0?<div className="sc-supplier-variant-area">
@@ -235,13 +238,13 @@ export default function ProductExperience({product,id,title,images,price,buckydr
       <div className="hc-simple-quantity"><span>Quantity</span><div className="sc-sku-qty"><button type="button" onClick={()=>setSingleQuantity(Math.max(1,singleQuantity-1))} disabled={singleQuantity<=1}>−</button><output>{singleQuantity}</output><button type="button" onClick={()=>setSingleQuantity(Math.min(999,singleQuantity+1))}>+</button></div></div>
     </>}
     <div className="hc-buy-actions">
-     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock}>Add to cart</button>
-     {ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>void handleCart(true)}>Buy now</button>:
+     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||displayOnly}>Add to cart</button>
+     {displayOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
     {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>Owner Premium active. Test checkout only; no real charge.</p>}
     {cartMessage&&<p className="hc-cart-feedback" role="status">{cartMessage} {cartMessage.includes("Added")&&<Link href="/cart">View cart <ArrowIcon direction="right"/></Link>}</p>}
-    <p className="hc-checkout-note">{ownerDirectBuy?"Owner test checkout · real purchases are disabled.":account.status==="authenticated"?"Add products to your cart to plan your order. Checkout is not yet available to the public.":"Create a free account to plan your order. Checkout is not yet available to the public."}</p>
+    <p className="hc-checkout-note">{displayOnly?"Direct listing only. Herocon ordering is not available for this link yet.":ownerDirectBuy?"Owner test checkout · real purchases are disabled.":account.status==="authenticated"?"Add products to your cart to plan your order. Checkout is not yet available to the public.":"Create a free account to plan your order. Checkout is not yet available to the public."}</p>
     <div className="hc-editorial-accordions" aria-label="Sourcing information">
       <details><summary>Pricing &amp; delivery</summary>
        {stockConflict&&<p>Saved supplier listing status and variant stock disagree. Availability must be confirmed before purchasing. You can still plan items in your cart.</p>}
@@ -270,7 +273,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
      </>:<>
       <h3>Seller description</h3>
       {description?<><p className="hc-description-text">{showFullDescription?description:description.slice(0,700)}</p>{description.length>700&&<button type="button" className="hc-show-description" onClick={()=>setShowFullDescription(v=>!v)}>{showFullDescription?"Show less":"Read full description"} <ArrowIcon direction="down"/></button>}</>:
-       <p className="hc-description-empty">The seller has not provided additional written details for this listing.{marketplace&&<> <a href={marketplace} target="_blank" rel="noopener noreferrer">See the original listing <ArrowIcon/></a></>}</p>}
+       <p className="hc-description-empty">The seller has not provided additional written details for this listing.{listing&&<> <a href={listing} target="_blank" rel="noopener noreferrer">See the original listing <ArrowIcon/></a></>}</p>}
      </>}
      {detailImages.length>0&&<div className="hc-detail-photos"><h3>Seller's detailed photos</h3>{detailImages.slice(0,showAllDetailPhotos?detailImages.length:4).map((src,index)=><img key={src} src={src} alt={"Seller product detail "+(index+1)} loading="lazy" referrerPolicy="no-referrer"/>) }{detailImages.length>4&&<button className="hc-show-description" type="button" onClick={()=>setShowAllDetailPhotos(v=>!v)}>{showAllDetailPhotos?"Show fewer photos":"View all "+detailImages.length+" detail photos"} <ArrowIcon direction="down"/></button>}</div>}
     </div>
@@ -278,7 +281,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
      <h3>Specifications</h3>
      <dl>
       {sellerName&&<><dt>Seller</dt><dd>{sellerName}</dd></>}
-      <dt>Marketplace</dt><dd>{marketplace?new URL(marketplace).hostname.replace(/^www\./,""):"Not provided"}</dd>
+      <dt>Marketplace</dt><dd>{listing?new URL(listing).hostname.replace(/^www\./,""):"Not provided"}</dd>
       
       {source?.moq!=null&&<><dt>Minimum order</dt><dd>{source.moq} units</dd></>}
       {(source?.variants.length||product.variantCount||0)>0&&<><dt>Seller options recorded</dt><dd>{source?.variants.length||product.variantCount} variants</dd></>}
@@ -287,12 +290,12 @@ export default function ProductExperience({product,id,title,images,price,buckydr
       {product.dimensions&&<><dt>Dimensions</dt><dd>{product.dimensions}</dd></>}
       {detailAttributes.map(attr=><div className="hc-spec-pair" key={attr.name}><dt>{attr.name}</dt><dd>{attr.value}</dd></div>)}
      </dl>
-     {marketplace&&<a className="hc-detail-source-button" href={marketplace} target="_blank" rel="noopener noreferrer">View original product <ExternalArrowIcon/></a>}
+     {listing&&<a className="hc-detail-source-button" href={listing} target="_blank" rel="noopener noreferrer">View original product <ExternalArrowIcon/></a>}
      <small>Supplier-listed information; quality, authenticity and availability are not independently verified.</small>
     </aside>
    </div>
   </section>
-  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span><ProductBuyNowLink arrow/></div>
+  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{displayOnly?<a href={listing!} target="_blank" rel="noopener noreferrer">View original listing</a>:<ProductBuyNowLink arrow/>}</div>
  </>;
 }
 function Selector({label,value,items,set}:{label:string;value?:string;items:string[];set:(v:string)=>void}){

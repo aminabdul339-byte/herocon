@@ -15,6 +15,7 @@ import {currentCustomer} from "@/lib/customer-auth";
 import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
 import {getBaseProducts} from "@/lib/catalogue-server";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
+import {personalDisplayLink} from "@/lib/personal-display-link";
 import SourceEnrichmentButton from "@/components/SourceEnrichmentButton";
 import {getSavedMarketplaceSource,withMarketplaceSource,toDisplaySupplierDetails} from "@/lib/marketplace-source-enrichment";
 import {englishSupplierCopy} from "@/lib/supplier-english";
@@ -53,6 +54,9 @@ export default async function ShopProductPage({params,searchParams}:Params){
  const ownerId=process.env.HEROCON_TRIAL_OWNER_USER_ID?.trim()
   ||process.env.HEROCON_MEMBERSHIP_OWNER_TEST_USER_ID?.trim();
  const owner=Boolean(ownerId&&customer?.id===ownerId);
+ const collected=item.collectedDetails;
+ const displayLink=item.source==="taobao-fashion-sugargoo-20261128"?personalDisplayLink(item.originalUrl):null;
+ const options=(pattern:RegExp)=>collected?.options.filter(g=>pattern.test(g.name)).flatMap(g=>g.options.filter(o=>!o.disabled).map(o=>o.name))||[];
  const price=shopPrice(item,rates);
  const amount=priceAmountGbp(item,rates);
  const product:Product={
@@ -60,20 +64,22 @@ export default async function ShopProductPage({params,searchParams}:Params){
   title:item.name,displayTitle:item.name,originalTitle:item.originalTitle||item.name,
   category:item.category,
   imageUrl:item.imageUrl,
-  images:[...new Set([item.imageUrl,...(saved?.images||[]),...(source?.images||[])])].slice(0,36),
-  sellerName:source?.sellerName||saved?.sellerName||undefined,
+  images:[...new Set([item.imageUrl,...(saved?.images||[]),...(source?.images||[]),...(collected?.images||[])])].slice(0,36),
+  sellerName:source?.sellerName||saved?.sellerName||collected?.sellerName||undefined,
   variantCount:source?.variants.length||saved?.variantCount,
   variants:saved?.variants,
-  descriptionText:saved?.descriptionText,
-  detailImages:saved?.detailImages,
-  sourceSpecs:saved?.sourceSpecs,
+  descriptionText:saved?.descriptionText||collected?.descriptionText,
+  detailImages:saved?.detailImages||collected?.detailImages,
+  ...(collected?{colours:options(/colou?r|颜色|色号/i),sizes:options(/size|尺码|尺寸/i),styles:options(/style|款式/i),sourceSpecs:collected.options.map(g=>({name:g.name,value:g.options.map(o=>o.name).join(", ")}))}:{}),
+  ...(saved?.sourceSpecs?{sourceSpecs:saved.sourceSpecs}:{}),
   originalMarketplaceUrl:item.originalUrl,
   sourceMarketplace:item.originalUrl.includes("1688.com")?"1688":item.originalUrl.includes("taobao.com")?"Taobao":"Weidian",
   ...(amount!==null?{priceGBP:amount}:{}),
   price
  };
  const shownProduct=await englishSupplierCopy(withMarketplaceSource(product,enrichment));
- const gallery=[...new Set([item.imageUrl,...(enrichment?.images||[]),...(saved?.images||[]),...(source?.images||[])])].slice(0,36);
+ const allGallery=[...new Set([item.imageUrl,...(enrichment?.images||[]),...(saved?.images||[]),...(source?.images||[]),...(collected?.images||[])])];
+ const gallery=collected?allGallery:allGallery.slice(0,36);
  const related=dedupePersonalCards(audienceProducts(audience)).filter(p=>p.id!==item.id&&p.category===item.category&&!(photoIdentity(item.imageUrl)&&photoIdentity(p.imageUrl)===photoIdentity(item.imageUrl)&&p.name.toLowerCase()===item.name.toLowerCase())&&!isUnavailableSource(p.originalUrl,hidden)).slice(0,4);
  const audienceUrl="/shop-for-yourself?audience="+audience;
  return <main className="hc-self hc-self-v2 hc-personal-product-page" data-audience={audience}>
@@ -98,10 +104,11 @@ export default async function ShopProductPage({params,searchParams}:Params){
          buckydropEnabled={Boolean(source&&!enrichment)}
          sourceLookupFailed={!source&&!enrichment}
          customProductPath={"/shop-for-yourself/"+encodeURIComponent(item.id)+"?audience="+audience}
-         ownerDirectBuy={isOwnerPremiumCustomer(customer)}
+         ownerDirectBuy={!displayLink&&isOwnerPremiumCustomer(customer)}
+         displayListingUrl={displayLink||undefined}
        />
      </div>
-     {owner&&<SourceEnrichmentButton productId={item.id} collection="personal" providerConnected={Boolean(process.env.HIOBUY_API_KEY?.trim())}/>}
+     {owner&&!displayLink&&<SourceEnrichmentButton productId={item.id} collection="personal" providerConnected={Boolean(process.env.HIOBUY_API_KEY?.trim())}/>}
      <aside className="hc-personal-detail-reference" aria-label="Price and marketplace notes">
        <div><strong>{priceIsConverted(item)?"Approximate GBP estimate":"Reference price in GBP"}</strong><p>{ratesDisclosure(rates)} This reference amount is not a live offer. Final prices, delivery, taxes and any agent fees may vary.</p></div>
        <div><strong>Original marketplace only</strong><p>Direct source links open the original Weidian, Taobao or 1688 listing. Herocon cannot independently confirm supplier inventory, brand authenticity or product quality.</p></div>
