@@ -10,5 +10,5 @@ test('all Chinese option labels and seller names have English display translatio
 });
 test('screenshot jeans and pale blue option are translated, with original source data retained',()=>{
  const p=newRows.find(p=>p.id==='sg-taobao-68f1f693d1d4e15018d86f5b');assert.ok(han.test(p.originalTitle));assert.equal(copy.titles[p.id],'TRF High-Waisted Relaxed Wide-Leg Jeans 6045022 400');assert.equal(copy.terms['淡蓝色(有原标牌)'],'Pale blue (original tag listed)');
- const source=fs.readFileSync('lib/personal-shop.ts','utf8');assert.match(source,/collectedDetails:displayCollectedDetails/);assert.match(source,/name:translatedTitles\[p.id\]/);
+ const source=fs.readFileSync('lib/personal-shop.ts','utf8');assert.match(source,/collectedDetails:displayCollectedDetails/);assert.match(source,/\|\|translatedTitles\[p.id\]/);
 });

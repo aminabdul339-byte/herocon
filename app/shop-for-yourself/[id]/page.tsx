@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import {savedDomesticFreight} from "@/lib/saved-domestic-freight";
 import ProductExperience from "@/components/ProductExperience";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
-import {findPersonalProduct,isEnrichedPersonalProduct} from "@/lib/personal-shop";
+import {isCollectedPersonalSource,findPersonalProduct,isEnrichedPersonalProduct} from "@/lib/personal-shop";
 import {photoIdentity} from "@/lib/catalogue-duplicates";
 import {personalAll} from "@/lib/catalogue-access";
 import {getPersonalShopRates} from "@/lib/personal-shop-fx";
@@ -57,7 +57,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
   ||process.env.HEROCON_MEMBERSHIP_OWNER_TEST_USER_ID?.trim();
  const owner=Boolean(ownerId&&customer?.id===ownerId);
  const collected=item.collectedDetails;
- const displayLink=item.source==="taobao-fashion-sugargoo-20261128"?personalDisplayLink(item.originalUrl):null;
+ const displayLink=isCollectedPersonalSource(item.source)?personalDisplayLink(item.originalUrl):null;
  const options=(pattern:RegExp)=>collected?.options.filter(g=>pattern.test(g.name)).flatMap(g=>g.options.filter(o=>!o.disabled).map(o=>o.name))||[];
  const price=shopPrice(item,rates);
  const amount=priceAmountGbp(item,rates);
@@ -73,7 +73,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
   descriptionText:saved?.descriptionText||collected?.descriptionText,
   detailImages:[...new Set([...(collected?.detailImages||[]),...(saved?.detailImages||[]),...(source?.detailImages||[])])],
   ...(collected?{colours:options(/colou?r|颜色|色号/i),sizes:options(/size|尺码|尺寸/i),styles:options(/style|款式/i),sourceSpecs:collected.options.map(g=>({name:g.name,value:g.options.map(o=>o.name).join(", ")}))}:{}),
-  ...(saved?.sourceSpecs?{sourceSpecs:saved.sourceSpecs}:{}),
+  ...(saved?.sourceSpecs&&!(collected&&item.source==="taobao-fashion-sugargoo-cocoa-20261128")?{sourceSpecs:saved.sourceSpecs}:{}),
   originalMarketplaceUrl:item.originalUrl,
   sourceMarketplace:item.originalUrl.includes("1688.com")?"1688":item.originalUrl.includes("taobao.com")?"Taobao":"Weidian",
   ...(amount!==null?{priceGBP:amount}:{}),

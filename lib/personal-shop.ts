@@ -1,4 +1,6 @@
 import source from "@/data/shop-personal-merged.json";
+import cocoaSource from "@/data/shop-personal-cocoa.json";
+import cocoaEnrichment from "@/data/personal-cocoa-enrichment.json";
 import sugarSource from "@/data/shop-personal-sugargoo.json";
 import detailPhotoRecovery from "@/data/personal-detail-photo-recovery.json";
 import englishCopy from "@/data/personal-english-copy.json";
@@ -26,19 +28,21 @@ function displayCollectedDetails(d:PersonalShopProduct["collectedDetails"]):Pers
 }
 const accepted=new Set(["Bags","Shoes","Sunglasses","Clothing","Accessories","Watches","Jewellery"]);
 const overlays=collectedEnrichment as Record<string,{originalUrl:string;originalTitle:string;collectedDetails:NonNullable<PersonalShopProduct["collectedDetails"]>}>;
-const parsed=[...(source as PersonalShopProduct[]).map(p=>{const enrichment=overlays[p.id];return enrichment&&enrichment.originalUrl===p.originalUrl?{...p,originalTitle:enrichment.originalTitle,collectedDetails:enrichment.collectedDetails}:p;}),...(sugarSource as PersonalShopProduct[])];
+const cocoaOverlays=cocoaEnrichment as Record<string,{originalUrl:string;name:string;originalTitle:string;gender:PersonalShopProduct["gender"];source:string;collectedDetails:NonNullable<PersonalShopProduct["collectedDetails"]>}>;
+export const isCollectedPersonalSource=(source:string)=>source==="taobao-fashion-sugargoo-20261128"||source==="taobao-fashion-sugargoo-cocoa-20261128";
+const parsed=[...(source as PersonalShopProduct[]).map(p=>{const cocoa=cocoaOverlays[p.id];if(cocoa&&cocoa.originalUrl===p.originalUrl)return {...p,...cocoa};const enrichment=overlays[p.id];return enrichment&&enrichment.originalUrl===p.originalUrl?{...p,originalTitle:enrichment.originalTitle,collectedDetails:enrichment.collectedDetails}:p;}),...(sugarSource as PersonalShopProduct[]),...(cocoaSource as PersonalShopProduct[])];
 
 const seenLinks=new Set<string>();
 const seenImages=new Set<string>();
 const filtered:PersonalShopProduct[]=[];
 for(const p of parsed){
- const originalUrl=normalizeMarketplaceLink(p.originalUrl)||(p.source==="taobao-fashion-sugargoo-20261128"?personalDisplayLink(p.originalUrl):null);
+ const originalUrl=normalizeMarketplaceLink(p.originalUrl)||(isCollectedPersonalSource(p.source)?personalDisplayLink(p.originalUrl):null);
  if(!originalUrl||excludedCatalogueListing(originalUrl,p.name)||!accepted.has(p.category)||!p.name.trim()||
     !p.imageUrl||!(p.imageUrl.startsWith("https://")||p.imageUrl.startsWith("/shop-for-yourself-images/"))||
     seenLinks.has(originalUrl)||seenImages.has(p.imageUrl))continue;
  seenLinks.add(originalUrl);
  seenImages.add(p.imageUrl);
- filtered.push({...p,originalTitle:savedOriginalListingTitle("personal",p.id,originalUrl)||(p.collectedDetails?p.originalTitle:undefined)||p.name,collectedDetails:displayCollectedDetails(p.collectedDetails&&recoveredPhotos[p.id]?.originalUrl===p.originalUrl?{...p.collectedDetails,detailImages:[...new Set([...p.collectedDetails.detailImages,...recoveredPhotos[p.id].images])]}:p.collectedDetails),name:translatedTitles[p.id]||previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
+ filtered.push({...p,originalTitle:(p.source==="taobao-fashion-sugargoo-cocoa-20261128"?p.originalTitle:undefined)||savedOriginalListingTitle("personal",p.id,originalUrl)||(p.collectedDetails?p.originalTitle:undefined)||p.name,collectedDetails:displayCollectedDetails(p.collectedDetails&&recoveredPhotos[p.id]?.originalUrl===p.originalUrl?{...p.collectedDetails,detailImages:[...new Set([...p.collectedDetails.detailImages,...recoveredPhotos[p.id].images])]}:p.collectedDetails),name:(p.source==="taobao-fashion-sugargoo-cocoa-20261128"?p.name:undefined)||translatedTitles[p.id]||previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
 }
 export const personalShopProducts:ReadonlyArray<PersonalShopProduct>=filtered;
 export const findPersonalProduct=(id:string)=>personalShopProducts.find(p=>p.id===id);
