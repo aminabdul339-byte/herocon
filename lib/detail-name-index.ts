@@ -8,6 +8,7 @@ export function savedAuditedTitle(collection:"business"|"personal",id:string,url
  const r=index[collection][id];return r&&r.status!=="failed"&&r.title&&r.url===normalizeMarketplaceLink(url)?(r.image===(image||"")?r.title:r.fallback):undefined;
 }
 export function withAuditedBusinessName(p:Product):Product{
+ if(p.discoverySource==="customer-link-search"&&p.displayTitle)return p;
  const auditedTitle=savedAuditedTitle("business",p.doppelProductId||"",p.originalMarketplaceUrl,p.imageUrl);
  return auditedTitle?{...p,auditedTitle}:p;
 }

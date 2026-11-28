@@ -106,7 +106,7 @@ async function persistCatalogue(productValue:unknown,fxValue:unknown,raw?:unknow
   const priceGBP=priceCNY!==undefined&&rate!==null&&rate>0?Math.round(priceCNY*rate*100)/100:undefined;
   return await saveSupplierDiscovery({url:link,title:selected.title||title,images,priceCNY,priceGBP,
    sellerName:selected.sellerName||string(p.seller)||undefined,
-   category:classifyProduct(selected.title||title),sourceBatch:"hiobuy-customer-discovery"});
+   category:classifyProduct(selected.title||title),sourceBatch:"hiobuy-customer-discovery",sourceSpecs:selected.sourceSpecs,variantCount:selected.variantCount??selected.variants.length,descriptionText:selected.descriptionText,detailImages:selected.detailImages});
  }catch(e){
   console.error("[hiobuy] Catalogue persistence failed:",e instanceof Error?e.message:"unknown");
   return unavailable;

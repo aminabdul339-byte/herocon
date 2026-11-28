@@ -77,7 +77,7 @@ export async function POST(request:Request){
     const priceCNY=prices.length?Math.min(...prices):product.offerPrice??product.listPrice??undefined;
     const fx=await getReferenceCnyGbpRate().catch(()=>null);
     const priceGBP=priceCNY!==undefined&&fx&&fx.rate>0?Math.round(priceCNY*fx.rate*100)/100:undefined;
-    catalogueSave=await saveSupplierDiscovery({url:productLink,title:product.title,images:product.images,priceCNY,priceGBP,sellerName:product.sellerName||undefined,category:classifyProduct(product.title),sourceBatch:"customer-link-discovery"});
+    catalogueSave=await saveSupplierDiscovery({url:productLink,title:product.title,images:product.images,priceCNY,priceGBP,sellerName:product.sellerName||undefined,category:classifyProduct(product.title),sourceBatch:"customer-link-discovery",sourceSpecs:product.productProps,variantCount:product.variants.length,descriptionText:product.descriptionText,detailImages:product.detailImages});
    }
   }catch(error){
    console.error("[lookup] Unable to save discovered product:",error instanceof Error?error.message:"unknown");

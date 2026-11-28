@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {get,head,list,put} from "@vercel/blob";
 import {unstable_cache,revalidateTag} from "next/cache";
+import {finderProductMetadata,isFinderProduct} from "@/lib/finder-product-metadata";
 import {classifyProduct} from "@/lib/product-taxonomy";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {marketplaceIdentity} from "@/lib/catalogue-identity";
@@ -72,11 +73,11 @@ function storedRecord(input:unknown):Product|null {
    return name&&value?{name,value}:null;
  }).filter((v):v is {name:string;value:string}=>v!==null):[];
  const detailImages=Array.isArray(obj.detailImages)?obj.detailImages.map(imageUrl).filter((x):x is string=>!!x).slice(0,24):[];
- return {
+ const record:Product={
   canonicalId:"doppel:"+id,
   doppelProductId:id,
   title,
-  originalTitle:title,
+  originalTitle:safeName(obj.originalTitle)||title,
   category:classifyProduct(title,typeof obj.category==="string"?obj.category:undefined),
   imageUrl:preview,
   images:gallery,
@@ -97,6 +98,7 @@ function storedRecord(input:unknown):Product|null {
   collectedAt:typeof obj.collectedAt==="string"?obj.collectedAt:undefined,
   discoverySource:"customer-link-search"
  };
+ return isFinderProduct(record)?finderProductMetadata(record):record;
 }
 
 /** Idempotent persistent write, based on the canonical marketplace URL. */
@@ -167,11 +169,11 @@ export async function saveDiscoveredProduct(link:string,source:BuckydropProduct)
 }
 
 /** Verified shop catalogue cards; detailed SKU snapshots stay in their own provider storage. */
-export async function saveSupplierDiscovery(input:{url:string;title:string;images:string[];priceCNY?:number;priceGBP?:number;sellerName?:string;sellerId?:string;category:string;sourceBatch:string}):Promise<DiscoverySaveResult>{
+export async function saveSupplierDiscovery(input:{url:string;title:string;images:string[];priceCNY?:number;priceGBP?:number;sellerName?:string;sellerId?:string;category:string;sourceBatch:string;sourceSpecs?:{name:string;value:string}[];variantCount?:number;descriptionText?:string;detailImages?:string[]}):Promise<DiscoverySaveResult>{
  const url=normalizeMarketplaceLink(input.url);
  if(!url||!enabled())return {status:"unavailable",productId:null};
  const id=productIdForSource(url);
- const product=storedRecord({doppelProductId:id,originalMarketplaceUrl:url,title:input.title,images:input.images,imageUrl:input.images[0],priceCNY:input.priceCNY,priceGBP:input.priceGBP,sellerName:input.sellerName,sellerId:input.sellerId,category:input.category,sourceBatch:input.sourceBatch,collectedAt:new Date().toISOString()});
+ const product=storedRecord({doppelProductId:id,originalMarketplaceUrl:url,title:input.title,images:input.images,imageUrl:input.images[0],priceCNY:input.priceCNY,priceGBP:input.priceGBP,sellerName:input.sellerName,sellerId:input.sellerId,category:input.category,sourceBatch:input.sourceBatch,sourceSpecs:input.sourceSpecs,variantCount:input.variantCount,descriptionText:input.descriptionText,detailImages:input.detailImages,collectedAt:new Date().toISOString()});
  if(!product)return {status:"unavailable",productId:null};
  const path=productPath(id);
  try{await put(path,JSON.stringify(product),{access:ACCESS,addRandomSuffix:false,allowOverwrite:false,contentType:"application/json"});revalidateTag("herocon-discovered-products");return {status:"added",productId:id};}
@@ -207,7 +209,7 @@ const listCached=unstable_cache(async():Promise<Product[]>=>{
   for(const item of batch)if(item)items.push(item);
  }
  return items;
-},["herocon-discovered-catalogue-v1"],{revalidate:300,tags:["herocon-discovered-products"]});
+},["herocon-discovered-catalogue-v2-finder-metadata"],{revalidate:300,tags:["herocon-discovered-products"]});
 
 export async function getDiscoveredProducts():Promise<Product[]>{
  try{return await listCached();}

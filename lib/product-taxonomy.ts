@@ -41,6 +41,8 @@ export function isModestFashion(title:string,sellerName?:string|null):boolean {
   return !/\b(?:mouse pads?|mousepads?|storage racks?|display stands?|clothing racks?|doll clothes|sewing patterns?|hijab pins?|hijab magnets?|hijab clips?)\b/.test(s);
  }
  if(/\b(?:men s|mens|men|male)\b/.test(s)&&/\b(?:long robes?|long gowns?)\b/.test(s)&&!/\b(?:bathrobes?|bath robes?|dressing gowns?|sleepwear|nightwear|pajamas?|pyjamas?|graduation|costume|spa)\b/.test(s))return true;
+ // A robe with a headscarf is strong product-type evidence, unlike a cardigan alone.
+ if(/\b(?:robes?|long gowns?)\b/.test(s)&&/\b(?:headscarf|head scarf|hijab|khimar)\b/.test(s)&&!/\b(?:bathrobes?|bath robes?|dressing gowns?|sleepwear|spa|costume|doll|graduation)\b/.test(s))return true;
  // Supplier-specific identification of the embroidered open abaya shown in the catalogue.
  return /衣景环/.test(sellerName||"")&&(/\bembroidered cardigan\b/.test(s)||/刺绣.{0,16}开衫|开衫.{0,16}刺绣/.test(s));
 }

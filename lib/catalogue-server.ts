@@ -6,6 +6,7 @@ import type { Product } from "./types";
 import {classifyProduct,isModestFashion} from "./product-taxonomy";
 import {CATEGORY_OVERRIDES} from "./category-overrides";
 import {categoryAuditOverrides} from "./category-audit-store";
+import {finderProductMetadata,isFinderProduct} from "./finder-product-metadata";
 import {getDiscoveredProducts} from "./discovered-products";
 import {normalizeMarketplaceLink} from "./marketplace-links";
 import {marketplaceIdentity} from "./catalogue-identity";
@@ -116,7 +117,7 @@ export const getBaseProducts=cache(()=>basePromise??=(loadBaseProducts().catch(e
 // appear in product search, category browsing, saved items, and product pages.
 export const getProducts = cache(async ():Promise<Product[]>=>{
  const [base,hidden,audit,discoveredRows]=await Promise.all([getBaseProducts(),unavailableSourceHashes(),categoryAuditOverrides(),getDiscoveredProducts()]);
- const corrected=(p:Product):Product=>({...p,category:isModestFashion([p.title,p.originalTitle,p.displayTitle].filter(Boolean).join(" "),p.sellerName)?"Modest Fashion":CATEGORY_OVERRIDES[p.doppelProductId||""]||audit[p.doppelProductId||""]||classifyProduct(p.title,p.category)});
+ const corrected=(p:Product):Product=>isFinderProduct(p)?finderProductMetadata(p):({...p,category:isModestFashion([p.title,p.originalTitle,p.displayTitle].filter(Boolean).join(" "),p.sellerName)?"Modest Fashion":CATEGORY_OVERRIDES[p.doppelProductId||""]||audit[p.doppelProductId||""]||classifyProduct(p.title,p.category)});
  const staticProducts=base.filter(p=>!isUnavailableSource(p.originalMarketplaceUrl,hidden)).map(corrected);
  const discovered=discoveredRows.filter(p=>!isUnavailableSource(p.originalMarketplaceUrl,hidden)&&!excludedCatalogueListing(p.originalMarketplaceUrl,p.title,p.originalTitle,p.displayTitle)).map(p=>({...p,title:withoutEmoji(p.title),displayTitle:p.displayTitle?withoutEmoji(p.displayTitle):undefined,sellerName:p.sellerName?withoutEmoji(p.sellerName):p.sellerName}));
  if(!discovered.length)return staticProducts.map(withAuditedBusinessName);
