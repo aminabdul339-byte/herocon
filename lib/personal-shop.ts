@@ -1,5 +1,6 @@
 import source from "@/data/shop-personal-merged.json";
 import sugarSource from "@/data/shop-personal-sugargoo.json";
+import collectedEnrichment from "@/data/personal-collected-enrichment.json";
 import {personalDisplayLink} from "@/lib/personal-display-link";
 import {savedOriginalListingTitle} from "@/lib/detail-name-index";
 import {previousPersonalName} from "@/lib/previous-personal-names";
@@ -14,7 +15,8 @@ export type PersonalShopProduct={
  collectedDetails?:{sellerName?:string|null;images:string[];detailImages:string[];descriptionText:string;options:{name:string;options:{name:string;image:string|null;disabled:boolean}[]}[]};
 };
 const accepted=new Set(["Bags","Shoes","Sunglasses","Clothing","Accessories","Watches","Jewellery"]);
-const parsed=[...(source as PersonalShopProduct[]),...(sugarSource as PersonalShopProduct[])];
+const overlays=collectedEnrichment as Record<string,{originalUrl:string;originalTitle:string;collectedDetails:NonNullable<PersonalShopProduct["collectedDetails"]>}>;
+const parsed=[...(source as PersonalShopProduct[]).map(p=>{const enrichment=overlays[p.id];return enrichment&&enrichment.originalUrl===p.originalUrl?{...p,originalTitle:enrichment.originalTitle,collectedDetails:enrichment.collectedDetails}:p;}),...(sugarSource as PersonalShopProduct[])];
 
 const seenLinks=new Set<string>();
 const seenImages=new Set<string>();
@@ -26,7 +28,7 @@ for(const p of parsed){
     seenLinks.has(originalUrl)||seenImages.has(p.imageUrl))continue;
  seenLinks.add(originalUrl);
  seenImages.add(p.imageUrl);
- filtered.push({...p,originalTitle:savedOriginalListingTitle("personal",p.id,originalUrl)||(p.source==="taobao-fashion-sugargoo-20261128"?p.originalTitle:undefined)||p.name,name:previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
+ filtered.push({...p,originalTitle:savedOriginalListingTitle("personal",p.id,originalUrl)||(p.collectedDetails?p.originalTitle:undefined)||p.name,name:previousPersonalName(p.id,originalUrl,p.imageUrl)||withoutEmoji(p.name).replace(/\s+/g," ").trim(),originalUrl});
 }
 export const personalShopProducts:ReadonlyArray<PersonalShopProduct>=filtered;
 export const findPersonalProduct=(id:string)=>personalShopProducts.find(p=>p.id===id);
