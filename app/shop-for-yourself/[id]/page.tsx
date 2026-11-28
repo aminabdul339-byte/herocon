@@ -16,6 +16,7 @@ import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
 import {getBaseProducts} from "@/lib/catalogue-server";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {personalDisplayLink} from "@/lib/personal-display-link";
+import {personalOptionRows} from "@/lib/personal-option-preview";
 import SourceEnrichmentButton from "@/components/SourceEnrichmentButton";
 import {getSavedMarketplaceSource,withMarketplaceSource,toDisplaySupplierDetails} from "@/lib/marketplace-source-enrichment";
 import {englishSupplierCopy} from "@/lib/supplier-english";
@@ -78,6 +79,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
   price
  };
  const shownProduct=await englishSupplierCopy(withMarketplaceSource(product,enrichment));
+ const previewRows=displayLink&&collected?personalOptionRows(await englishSupplierCopy(collected.options)):undefined;
  const allGallery=[...new Set([item.imageUrl,...(enrichment?.images||[]),...(saved?.images||[]),...(source?.images||[]),...(collected?.images||[])])];
  const gallery=collected?allGallery:allGallery.slice(0,36);
  const related=dedupePersonalCards(audienceProducts(audience)).filter(p=>p.id!==item.id&&p.category===item.category&&!(photoIdentity(item.imageUrl)&&photoIdentity(p.imageUrl)===photoIdentity(item.imageUrl)&&p.name.toLowerCase()===item.name.toLowerCase())&&!isUnavailableSource(p.originalUrl,hidden)).slice(0,4);
@@ -106,6 +108,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
          customProductPath={"/shop-for-yourself/"+encodeURIComponent(item.id)+"?audience="+audience}
          ownerDirectBuy={!displayLink&&isOwnerPremiumCustomer(customer)}
          displayListingUrl={displayLink||undefined}
+         previewRows={previewRows}
        />
      </div>
      {owner&&!displayLink&&<SourceEnrichmentButton productId={item.id} collection="personal" providerConnected={Boolean(process.env.HIOBUY_API_KEY?.trim())}/>}

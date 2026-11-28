@@ -8,6 +8,7 @@ import {ExternalArrowIcon} from "@/components/ShopIcons";
 import {variantsFor} from "@/lib/catalogue";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {personalDisplayLink} from "@/lib/personal-display-link";
+import type {PreviewRow} from "@/lib/personal-option-preview";
 import {useCart,type CartItem,PENDING_CART_KEY} from "@/components/CartProvider";
 import type {Product} from "@/lib/types";
 import type {DisplaySupplierDetails} from "@/lib/marketplace-source-enrichment";
@@ -18,7 +19,7 @@ type ForexRate={rate:number;date:string};
 const formatCNY=(amount:number)=>"¥"+amount.toFixed(2);
 const formatGBP=(amount:number)=>"£"+amount.toFixed(2);
 
-export default function ProductExperience({product,id,title,images,price,buckydropEnabled=false,initialSource,initialFx,sourceLookupFailed=false,gbpOnly=false,customProductPath,fulfillbotPilotOwner=false,ownerDirectBuy=false,wholesale=false,displayListingUrl}:{product:Product;id:string;title:string;images:string[];price:string;buckydropEnabled?:boolean;initialSource?:DisplaySupplierDetails;initialFx?:ForexRate;sourceLookupFailed?:boolean;gbpOnly?:boolean;customProductPath?:string;fulfillbotPilotOwner?:boolean;ownerDirectBuy?:boolean;wholesale?:boolean;displayListingUrl?:string}){
+export default function ProductExperience({product,id,title,images,price,buckydropEnabled=false,initialSource,initialFx,sourceLookupFailed=false,gbpOnly=false,customProductPath,fulfillbotPilotOwner=false,ownerDirectBuy=false,wholesale=false,displayListingUrl,previewRows}:{product:Product;id:string;title:string;images:string[];price:string;buckydropEnabled?:boolean;initialSource?:DisplaySupplierDetails;initialFx?:ForexRate;sourceLookupFailed?:boolean;gbpOnly?:boolean;customProductPath?:string;fulfillbotPilotOwner?:boolean;ownerDirectBuy?:boolean;wholesale?:boolean;displayListingUrl?:string;previewRows?:PreviewRow[]}){
  const router=useRouter();
  const {addItems,account,refreshAccount}=useCart();
  const originalVariants=useMemo(()=>variantsFor(product),[product]);
@@ -56,6 +57,8 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const listing=marketplace||personalDisplayLink(displayListingUrl);
  const displayOnly=Boolean(listing&&!marketplace);
  const sellerName=source?.sellerName||product.sellerName;
+ const possibleOptions=displayOnly?(previewRows||[]):[];
+ const activePreview=possibleOptions.find(v=>v.key===activeSku)||possibleOptions[0];
  const defaultSku=source?.variants.find(v=>v.stock===null||v.stock>0)||source?.variants[0];
  const sourceVariant=source?.variants.find(v=>v.skuCode===activeSku)||defaultSku;
  const selectedRows=source?.variants.filter(v=>(quantities[v.skuCode]||0)>0)||[];
@@ -67,7 +70,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const visibleSkus=matchingSkus.slice(0,visibleSkuCount);
  const originalMatching=originalVariants.find(v=>(!colour||!v.colour||v.colour===colour)&&(!size||!v.size||v.size===size)&&(!style||!v.style||v.style===style)&&v.available!==false);
  const sellerImages=source?.images.length?source.images:images;
- const gallery=[...new Set([...(activeSku||!source?[source?sourceVariant?.image:originalMatching?.image]:[]),...images,...sellerImages,sourceVariant?.image].filter((x):x is string=>!!x))].filter(x=>!badImages.includes(x));
+ const gallery=[...new Set([...(activePreview?.image?[activePreview.image]:[]),...(activeSku||!source?[source?sourceVariant?.image:originalMatching?.image]:[]),...images,...sellerImages,sourceVariant?.image].filter((x):x is string=>!!x))].filter(x=>!badImages.includes(x));
  const chosenIndex=Math.min(image,Math.max(0,gallery.length-1));
  const priceCNY=sourceVariant?.price??source?.offerPrice??source?.listPrice;
  const variantPrices=(source?.variants||[]).map(v=>v.price).filter((x):x is number=>x!=null&&Number.isFinite(x));
@@ -106,6 +109,10 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const description=cleanSellerDescription(source?.descriptionText||product.descriptionText||"");
  const descriptionOriginalLanguage=/[\u3400-\u9fff]/.test(description);
  const sellerOverview=sellerSpecificationOverview(detailAttributes,product.category);
+ const updatePreviewQuantity=(key:string,delta:number)=>{
+  setActiveSku(key);setImage(0);
+  setQuantities(previous=>({...previous,[key]:Math.max(0,Math.min(999,(previous[key]||0)+delta))}));
+ };
  const updateQuantity=(skuCode:string,delta:number)=>{
   const variant=source?.variants.find(v=>v.skuCode===skuCode);
   if(!variant||outOfStock||variant.stock===0)return;
@@ -200,7 +207,29 @@ export default function ProductExperience({product,id,title,images,price,buckydr
      {listing&&<a className="hc-direct-link" href={listing} target="_blank" rel="noopener noreferrer">Original listing <ExternalArrowIcon/></a>}
     </div>
     {source&&source.variants.length===0&&<p className="hc-source-unverified" role="status">No supplier options recorded. You can still plan this item in your cart.</p>}
-    {source&&source.variants.length>0?<div className="sc-supplier-variant-area">
+    {possibleOptions.length>0?<div className="sc-supplier-variant-area">
+      <div className="sc-sku-heading"><strong>Choose your options</strong><span>{possibleOptions.length.toLocaleString()} {possibleOptions[0].attributes.length>1?"possible combinations":"options"}</span></div>
+      <p className="hc-source-unverified" role="status">Seller-listed options. Combination availability and individual prices must be confirmed on the original listing. Quantities are for planning only.</p>
+      <div className="sc-sku-list">
+       {possibleOptions.slice(0,visibleSkuCount).map(v=>{
+        const quantity=quantities[v.key]||0;
+        const optionImage=v.image||images[0];
+        return <div key={v.key} className={"sc-sku-row"+(v.key===activePreview?.key?" active":"")}>
+         <button type="button" className="sc-sku-preview" onClick={()=>{setActiveSku(v.key);setImage(0);}} aria-pressed={v.key===activePreview?.key} aria-label={"View "+v.label}>
+          {optionImage?<img src={optionImage} alt={v.label} loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/>:<span className="sc-sku-image-fallback">No photo</span>}
+          <span className="sc-sku-name">{v.label}</span>
+         </button>
+         <div className="sc-sku-numbers"><strong>{cataloguePrice}</strong><span>Reference price</span><span>Stock unknown</span></div>
+         <div className="sc-sku-qty" aria-label={"Planning quantity of "+v.label}>
+          <button type="button" onClick={()=>updatePreviewQuantity(v.key,-1)} disabled={quantity===0} aria-label={"Remove one "+v.label}>−</button>
+          <output aria-label={"Quantity "+quantity}>{quantity}</output>
+          <button type="button" onClick={()=>updatePreviewQuantity(v.key,1)} disabled={quantity>=999} aria-label={"Add one "+v.label}>+</button>
+         </div>
+        </div>;
+       })}
+      </div>
+      {possibleOptions.length>visibleSkuCount&&<button type="button" className="sc-sku-show-more" onClick={()=>setVisibleSkuCount(n=>n+12)}>Show more options ({possibleOptions.length-visibleSkuCount} remaining) <ArrowIcon direction="down"/></button>}
+    </div>:source&&source.variants.length>0?<div className="sc-supplier-variant-area">
       <div className="sc-sku-heading"><strong>Choose your options</strong><span>{source.variants.length.toLocaleString()} options</span></div>
       {source.source==="hiobuy"&&source.variantCompleteness==="missing_ids"&&
        <p role="status" style={{fontSize:13,color:"#92531e"}}>
