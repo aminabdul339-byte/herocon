@@ -2,7 +2,7 @@ import source from "@/data/shop-personal-merged.json";
 import sugarSource from "@/data/shop-personal-sugargoo.json";
 import collectedEnrichment from "@/data/personal-collected-enrichment.json";
 import {personalDisplayLink} from "@/lib/personal-display-link";
-import {savedOriginalListingTitle} from "@/lib/detail-name-index";
+import {savedOriginalListingTitle,hasSavedPersonalEnrichment} from "@/lib/detail-name-index";
 import {previousPersonalName} from "@/lib/previous-personal-names";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {excludedCatalogueListing} from "@/lib/catalogue-editorial-exclusions";
@@ -45,3 +45,11 @@ export const productPrice=(p:PersonalShopProduct):string=>{
  if(p.priceCNY!==null&&p.priceCNY>0)return "¥"+p.priceCNY.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
  return "See source price";
 };
+
+/** Public personal edit requires captured option groups and extra imagery.
+ * Retain raw catalogue rows for owner audits and later enrichment. */
+export function isEnrichedPersonalProduct(p:PersonalShopProduct):boolean{
+ const d=p.collectedDetails;
+ const collected=Boolean(d&&d.options.length&&d.options.every(g=>g.options.some(o=>o.name.trim()&&!o.disabled))&&new Set([...d.images,...d.detailImages].filter(u=>u.startsWith("https://"))).size>1);
+ return collected||hasSavedPersonalEnrichment(p.id,p.originalUrl);
+}

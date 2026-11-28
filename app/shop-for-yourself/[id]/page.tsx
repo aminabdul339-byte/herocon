@@ -6,8 +6,9 @@ import Header from "@/components/Header";
 import {savedDomesticFreight} from "@/lib/saved-domestic-freight";
 import ProductExperience from "@/components/ProductExperience";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
-import {findPersonalProduct,audienceProducts} from "@/lib/personal-shop";
-import {dedupePersonalCards,photoIdentity} from "@/lib/catalogue-duplicates";
+import {findPersonalProduct,isEnrichedPersonalProduct} from "@/lib/personal-shop";
+import {photoIdentity} from "@/lib/catalogue-duplicates";
+import {personalAll} from "@/lib/catalogue-access";
 import {getPersonalShopRates} from "@/lib/personal-shop-fx";
 import {priceAmountGbp,priceIsConverted,ratesDisclosure,shopPrice} from "@/lib/shop-price";
 import {getSavedPersonalSource} from "@/lib/personal-shop-enrichment";
@@ -31,7 +32,7 @@ type Params={params:Promise<{id:string}>;searchParams:Promise<{audience?:string}
 export async function generateMetadata({params}:Params):Promise<Metadata>{
  const {id}=await params;
  const item=findPersonalProduct(id);
- if(!item)return {title:"Product not found | Herocon"};
+ if(!item||!isEnrichedPersonalProduct(item))return {title:"Product not found | Herocon"};
  return {title:item.name+" | The Personal Edit | Herocon",description:"Explore "+item.name+" with its GBP reference price and original marketplace listing."};
 }
 
@@ -39,7 +40,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
  const {id}=await params;
  const item=findPersonalProduct(id);
  const hidden=await unavailableSourceHashes();
- if(!item||isUnavailableSource(item.originalUrl,hidden))notFound();
+ if(!item||!isEnrichedPersonalProduct(item)||isUnavailableSource(item.originalUrl,hidden))notFound();
  const search=await searchParams;
  const audience=item.gender==="unisex"
   ?(search.audience==="men"?"men":"women")
@@ -82,7 +83,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
  const previewRows=collected&&!enrichment?.variants.length&&!source?.variants.length?personalOptionRows(await englishSupplierCopy(collected.options)):undefined;
  const allGallery=[...new Set([item.imageUrl,...(enrichment?.images||[]),...(saved?.images||[]),...(source?.images||[]),...(collected?.images||[])])];
  const gallery=collected?allGallery:allGallery.slice(0,36);
- const related=dedupePersonalCards(audienceProducts(audience)).filter(p=>p.id!==item.id&&p.category===item.category&&!(photoIdentity(item.imageUrl)&&photoIdentity(p.imageUrl)===photoIdentity(item.imageUrl)&&p.name.toLowerCase()===item.name.toLowerCase())&&!isUnavailableSource(p.originalUrl,hidden)).slice(0,4);
+ const related=(await personalAll(audience)).filter(p=>p.id!==item.id&&p.category===item.category&&!(photoIdentity(item.imageUrl)&&photoIdentity(p.imageUrl)===photoIdentity(item.imageUrl)&&p.name.toLowerCase()===item.name.toLowerCase())&&!isUnavailableSource(p.originalUrl,hidden)).slice(0,4);
  const audienceUrl="/shop-for-yourself?audience="+audience;
  return <main className="hc-self hc-self-v2 hc-personal-product-page" data-audience={audience}>
    <Header/>
