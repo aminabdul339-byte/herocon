@@ -15,6 +15,7 @@ const STATE_PATH="catalogue/automatic-enrichment/v1/state.json";
 const LOCK_PREFIX="catalogue/automatic-enrichment/v1/runs/";
 // The scheduler runs until time or the provider quota is exhausted. No low
 // 36-product cap: owners can raise their HioBuy plan without changing code.
+const AUTOMATIC_HIOBUY_ENABLED:boolean=false; // Owner paused scheduled enrichment to reserve discovery quota.
 const MAX_REQUESTS_PER_DAY=100; // HioBuy trial's displayed daily allowance
 const MAX_CONCURRENT=3;
 const MIN_BATCH_START_INTERVAL_MS=3500; // <= ~52 requests/minute
@@ -135,7 +136,7 @@ const subscriptionErrors=new Set(["PAID_SUBSCRIPTION_REQUIRED","CHANNEL_NOT_AUTH
 const globalErrors=new Set(["INVALID_API_KEY","INSUFFICIENT_SCOPE","QUOTA_EXCEEDED","PLATFORM_QUOTA_EXCEEDED",
  "RATE_LIMITED","RATE_LIMIT_EXCEEDED","hiobuy_rate_limited","product_api_not_connected"]);
 export type AutomaticEnrichmentResult={
- status:"completed"|"already_executed"|"not_configured";
+ status:"completed"|"already_executed"|"not_configured"|"paused";
  runDate:string;
  checked:number;added:number;skipped:number;failed:number;
  savedUnique:number;catalogueUnique:number;lastIssue:string|null;
@@ -152,6 +153,7 @@ export async function runAutomaticEnrichment(continuation=false):Promise<Automat
  // Owner requested a bounded 100-lookup HioBuy import on 24 November.
  const requestLimit=continuation?55:MAX_REQUESTS_PER_DAY;
  const zero={runDate:today,checked:0,added:0,skipped:0,failed:0,savedUnique:0,catalogueUnique:0,lastIssue:null};
+ if(!AUTOMATIC_HIOBUY_ENABLED)return {status:"paused",...zero};
  if(!process.env.HIOBUY_API_KEY||!process.env.BLOB_READ_WRITE_TOKEN)
   return {status:"not_configured",...zero};
  // One-time continuation authorised by the owner after HioBuy displayed 55
@@ -284,6 +286,7 @@ export async function runAutomaticEnrichment(continuation=false):Promise<Automat
 export async function runHioBuyFinalFallback():Promise<AutomaticEnrichmentResult>{
  const today=new Date().toISOString().slice(0,10);
  const result:AutomaticEnrichmentResult={status:"completed",runDate:today,checked:0,added:0,skipped:0,failed:0,savedUnique:0,catalogueUnique:0,lastIssue:null};
+ if(!AUTOMATIC_HIOBUY_ENABLED)return {...result,status:"paused"};
  if(today!=="2026-11-24")return {...result,status:"already_executed"};
  if(!process.env.HIOBUY_API_KEY||!process.env.BLOB_READ_WRITE_TOKEN)return {...result,status:"not_configured"};
  const started=Date.now();

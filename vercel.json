@@ -1,22 +1,6 @@
 {
   "crons": [
     {
-      "path": "/api/cron/product-enrichment",
-      "schedule": "30 11 * * *"
-    },
-    {
-      "path": "/api/cron/product-enrichment/continuation",
-      "schedule": "51 11 24 11 *"
-    },
-    {
-      "path": "/api/cron/product-enrichment/final-fallback",
-      "schedule": "50,55 16 24 11 *"
-    },
-    {
-      "path": "/api/cron/product-enrichment/final-fallback-backup",
-      "schedule": "5 17 24 11 *"
-    },
-    {
       "path": "/api/cron/flower-gift-shop-import",
       "schedule": "56 11 25 11 *"
     },
