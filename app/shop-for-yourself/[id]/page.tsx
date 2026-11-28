@@ -91,8 +91,8 @@ export default async function ShopProductPage({params,searchParams}:Params){
    <div className="hc-self-wrap hc-personal-detail-wrap">
      <nav className="hc-personal-breadcrumb" aria-label="Product breadcrumbs">
        <Link href="/">Herocon</Link><span>/</span>
-       <Link href={audienceUrl+"#browse-finds"}>{audience==="women"?"Women’s Edit":"Men’s Edit"}</Link><span>/</span>
-       <Link href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#browse-finds"}>{item.category}</Link>
+       <a href={audienceUrl+"#shop-top"}>{audience==="women"?"Women’s Edit":"Men’s Edit"}</a><span>/</span>
+       <a href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#shop-top"}>{item.category}</a>
      </nav>
      <div className="hc-personal-experience">
        <ProductExperience
@@ -120,7 +120,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
      </aside>
      {related.length>0&&<section className="hc-personal-detail-related" aria-labelledby="hc-personal-related-title">
        <div className="hc-personal-related-heading"><div><span className="hc-personal-detail-kicker">MORE TO DISCOVER</span><h2 id="hc-personal-related-title">You might also <em>love.</em></h2></div>
-         <Link href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#browse-finds"}>Explore {item.category.toLowerCase()} <ArrowIcon direction="right"/></Link>
+         <a href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#shop-top"}>Explore {item.category.toLowerCase()} <ArrowIcon direction="right"/></a>
        </div>
        <div className="hc-self-grid hc-personal-grid">{related.map(p=><ShopPersonalCard product={p} rates={rates} audience={audience} key={p.id}/>)}</div>
      </section>}

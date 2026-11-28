@@ -10,3 +10,9 @@ test('category links and pagination still target the product grid',()=>{
  assert.match(shop,/q\.toString\(\)\+"#browse-finds"/);
  assert.match(shop,/id="browse-finds"/);
 });
+test('personal detail links use native navigation to the stable collection top, keeping the chosen audience and category',()=>{
+ const page=fs.readFileSync('app/shop-for-yourself/[id]/page.tsx','utf8');
+ assert.match(page,/<a href=\{audienceUrl\+"&category="\+encodeURIComponent\(item.category\)\+"#shop-top"\}>Explore/);
+ assert.equal((page.match(/<a href=\{audienceUrl[^}]+#shop-top"\}/g)||[]).length,3);
+ assert.doesNotMatch(page,/<Link href=\{audienceUrl[^}]+#browse-finds"/);
+});
