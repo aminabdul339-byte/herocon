@@ -19,13 +19,14 @@ export default function Header(){
 
   const {count,account}=useCart();
   const showSourcingGuide=pathname!=="/";
+  const shopHref="/shop-for-yourself#shop-top";
   const links=[["Source for your business","/search"],["Shop for yourself","/shop-for-yourself"],...(showSourcingGuide?[["How sourcing works","/how-it-works"]]:[]),["Membership","/membership"]];
   return <>
     <header className="sc-header">
       <div className="sc-nav-inner">
         <Link href="/" prefetch={true} className="sc-wordmark" aria-label="Herocon homepage">hero<span>con.</span></Link>
         <nav className="sc-desktop-links" aria-label="Main navigation">
-          {links.map(([label,url])=><Link key={url} href={url} prefetch={url==="/search"||url==="/shop-for-yourself"?undefined:false} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined}>{label}</Link>)}
+          {links.map(([label,url])=>url==="/shop-for-yourself"?<a key={url} href={shopHref} aria-current={pathname===url?"page":undefined}>{label}</a>:<Link key={url} href={url} prefetch={url==="/search"||url==="/shop-for-yourself"?undefined:false} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined}>{label}</Link>)}
         </nav>
         <div className="sc-nav-actions">
           <Link className="hc-cart-nav-link hc-mobile-account-link" href="/account" aria-label={account.status==="authenticated"?"My account":"Sign in or create an account"}>
@@ -42,7 +43,7 @@ export default function Header(){
           </button>
         </div>
       </div>
-      {open&&<nav id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=><Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
+      {open&&<nav id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=>url==="/shop-for-yourself"?<a key={url} href={shopHref} aria-current={pathname===url?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></a>:<Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
     </header>
   </>;
 }
