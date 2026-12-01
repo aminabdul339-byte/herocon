@@ -45,3 +45,56 @@
 .hc-site .hc-account-member-actions>a svg{width:14px;height:14px;flex:none}
 .hc-site .hc-account-page .hc-account-member-actions>.hc-account-secondary{justify-content:center;color:#617466;border-color:transparent;background:transparent}
 .hc-site .hc-account-member-actions>a:hover{background:#eef3e9}
+
+/* Lab: Noir Rose design system */
+:root{
+ --hc-body-font:"Avenir Next","Segoe UI",Arial,sans-serif;
+ --hc-display-font:Baskerville,"Palatino Linotype","Book Antiqua",Georgia,serif;
+ --hc-brand:#29252a;--hc-brand-deep:#211e22;--hc-brand-mid:#51434b;
+ --hc-coral:#c18b9e;--hc-coral-dark:#805068;
+ --hc-chalk:#f7f3ef;--hc-surface:#fffdfb;--hc-border:#e3d7d8;--hc-muted:#6e6067;--hc-soft:#efe0e4;
+ --paper:var(--hc-chalk);--cream:#eee6e0;--ink:var(--hc-brand-deep);--line:var(--hc-border);--muted:var(--hc-muted);
+}
+html,body,.hc-site{font-family:var(--hc-body-font);background:var(--hc-chalk);color:var(--hc-brand-deep)}
+.hc-site :is(button,input,select,textarea){font-family:var(--hc-body-font)}
+.hc-site{--hc-flow-font:var(--hc-body-font)}
+html body .hc-site :is(h1,h2):not(.sc-wordmark){font-family:var(--hc-display-font)!important;font-weight:400!important;letter-spacing:-.025em!important}
+html body .hc-site :is(h1,h2) em{font-family:inherit!important;font-weight:inherit!important}
+html body .hc-site :is(h3,.hc-card-info h3,.hc-card-title-link){font-family:var(--hc-body-font)!important;font-weight:500!important;letter-spacing:0!important}
+html body .hc-site .sc-header,html body .hc-site:has(.hm-home) .sc-header{background:#f7f3eff5!important;color:#29252a;border-color:#e3d7d8!important}
+html body .hc-site :is(.sc-wordmark,.sc-footer-brand) span{color:#c18b9e!important}
+html body .hc-site :is(.sc-nav-cta,.sc-button-dark,.hc-self-link-primary,.hc-personal-search-button){background:#29252a!important;color:#fffdfb!important}
+html body .hc-site .sc-footer{background:#29252a!important;color:#f7f3ef!important}
+html body .hc-site .sc-footer :is(a,p,small,span,h2,h3,h4){color:inherit}
+html body .hc-site .sc-footer .sc-footer-brand span{color:#d9aabc!important}
+html body .hc-site .hc-product-card{background:#fffdfb!important;border-color:#e3d7d8!important}
+html body .hc-site .hc-product-card .hc-card-info h3,html body .hc-site .hc-product-card .hc-price{color:#29252a!important}
+html body .hc-site .hc-product-card .hc-card-bottom a{color:#805068!important}
+html body .hc-site .hc-product-card .hc-price-note{color:#6e6067!important}
+.hc-site :where(a,button,input,select,textarea):focus-visible{outline-color:#a96c86}
+html body .hc-site .hm-home .hd-studio{--hd-ink:#f8f1eb;--hd-muted:#e3d4da;--hd-font:var(--hc-body-font);grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(24px,4vw,64px);padding:clamp(25px,3.5vw,54px);border:0!important;border-radius:20px;background:radial-gradient(ellipse at 92% 18%,#6d485c 0,transparent 57%),linear-gradient(120deg,#211e22,#3a2d37 70%,#493443)!important;box-shadow:none}
+html body .hc-site .hm-home .hd-studio h1{font-family:var(--hc-display-font)!important;font-weight:400!important;font-size:clamp(48px,5.5vw,82px)!important;letter-spacing:-.045em!important;line-height:.98!important;color:#f8f1eb!important}
+html body .hc-site .hm-home .hd-studio-eyebrow{background:#ffffff0c;border-color:#b88d9f55;color:#f0dce4}
+html body .hc-site .hm-home .hd-studio-eyebrow>span{background:#d8a5b7}
+html body .hc-site .hm-home .hd-brand-dot{color:#d8a5b7}
+html body .hc-site .hm-home .hd-studio-description,html body .hc-site .hm-home .hd-studio-marketplaces{color:#e3d4da!important}
+html body .hc-site .hm-home .hd-studio-marketplaces b{background:#ffffff09;border-color:#ffffff28;color:#f8f1eb}
+html body .hc-site .hm-home .hd-studio-primary{background:#e3b4c4!important;color:#29252a!important;box-shadow:none}
+html body .hc-site .hm-home .hd-studio-secondary{background:transparent!important;border-color:#d6b5c4!important;color:#fff8f5!important}
+html body .hc-site .hm-home .hd-studio-primary:hover{background:#f0cbd7!important}
+html body .hc-site .hm-home .hd-studio-secondary:hover{background:#ffffff16!important}
+html body .hc-site .hm-home .hd-scene{max-width:610px;padding:0!important;gap:14px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .hc-site .hm-home .hd-float{background:#fffdfb!important;color:#29252a!important;border:0!important;box-shadow:none!important;border-radius:13px;padding:7px}
+html body .hc-site .hm-home .hd-card-photo{aspect-ratio:1.22;border-radius:9px;background:#eee6e0}
+html body .hc-site .hm-home .hd-card-meta{color:#29252a!important;font-weight:500}
+html body .hc-site .hm-home .hd-card-price small{color:#6e6067}
+html body .hc-site .hm-home .hd-source-pill{background:transparent!important;border:0!important;color:#f1dce5!important;justify-content:flex-end;padding:3px 0;font-weight:500}
+html body .hc-site .hm-home .hm-featured{padding-top:54px}
+html body .hc-site .hm-home .hm-featured h2{font-family:var(--hc-display-font)!important;font-size:clamp(34px,3.7vw,52px)!important;font-weight:400!important;color:#29252a!important}
+html body .hc-site .hm-home .hm-featured-subtitle{color:#6e6067}
+html body .hc-site .hm-home .hm-featured-view-all{background:#efe0e4!important;color:#523547!important;border-color:#e3d7d8!important}
+html body .hc-site .hm-home .hm-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+html body .hc-site .hm-home .hm-featured-grid .hc-image-wrap{aspect-ratio:4/5;background:#eee6e0}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-photo-link img{object-fit:cover}
+@media(max-width:1000px){html body .hc-site .hm-home .hd-studio{gap:22px;padding:30px}html body .hc-site .hm-home .hd-scene{gap:10px}}
+@media(max-width:700px){html body .hc-site .hm-home .hd-studio{grid-template-columns:minmax(0,1fr);padding:25px 18px;gap:26px;border-radius:14px}html body .hc-site .hm-home .hd-studio h1{font-size:clamp(44px,11vw,62px)!important}html body .hc-site .hm-home .hd-scene{max-width:none}html body .hc-site .hm-home .hm-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html body .hc-site .hm-home .hm-featured{padding-top:36px}}
