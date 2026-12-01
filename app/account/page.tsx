@@ -123,6 +123,7 @@ function AccountContent(){
      <div className="hc-account-member-actions">
       <Link href={account.trialEndsAt?"/membership/trial":account.premium?"/membership/activate":"/membership"}>{account.trialEndsAt?"View existing access":account.premium?"Manage membership":"Explore membership"} <ArrowIcon direction="right"/></Link>
       {account.trialEndsAt&&<Link href="/membership/activate">Upgrade to Premium <ArrowIcon direction="right"/></Link>}
+      {account.ownerPremium&&<Link href="/owner/analytics">Analytics dashboard <ArrowIcon direction="right"/></Link>}
       {account.ownerPremium&&<Link href="/owner/hiobuy">HioBuy fulfilment setup <ArrowIcon direction="right"/></Link>}
 
       <Link href="/account/new-password">Set or change password <ArrowIcon direction="right"/></Link>
