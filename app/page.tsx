@@ -7,7 +7,7 @@ import {productId} from "@/lib/catalogue";
 import AtelierHero from "@/components/AtelierHero";
 import ProductCard from "@/components/ProductCard";
 import {getBrowseProducts as getProducts} from "@/lib/catalogue-server";
-import {selectDiscoveryEditProducts} from "@/lib/catalogue-priority";
+import {findPersonalProduct,isEnrichedPersonalProduct,productPrice as personalPrice} from "@/lib/personal-shop";
 import type {Metadata} from "next";
 import "./discovery-studio.css";
 
@@ -25,27 +25,33 @@ function Arrow({up=false}:{up?:boolean}){
 export default async function Home(){
   const all=await getProducts();
   const products=[...new Map([...freeBusinessEdit(all),...all.filter(p=>featuredPreviewIds.some(id=>id===productId(p)))].map(p=>[productId(p),p])).values()];
-  // Keep the existing first three cards; resolve the founder-selected dress independently of the default shoe slot.
-  const defaults=selectDiscoveryEditProducts(products);
-  const bookends=all.find(p=>productId(p)==="4QucBqTfsk76WbDuGGzyBA"&&p.imageUrl&&p.originalMarketplaceUrl);
-  const dress=all.find(p=>productId(p)==="8t3fo9eRc1lLdPqNSasQ2w"&&p.imageUrl&&p.originalMarketplaceUrl);
-  const featured=[...defaults.slice(0,3).map((p,i)=>i===1&&bookends?bookends:p),...(dress?[dress]:defaults.slice(3,4))];
-  const editorialNames:Readonly<Record<string,string>>={
-    "4QucBqTfsk76WbDuGGzyBA":"Simple Modern Abstract Sculpture Character Bookends",
-    "8t3fo9eRc1lLdPqNSasQ2w":"Bodycon Square-Neck Dress",
-  };
+  const edit=[
+    ["sg-taobao-96862fa5c7c6e63cd17ae5ad","Double-breasted coat"],
+    ["sg-taobao-abec3e0421e5f672b1af33fc","Suede-style shirt jacket"],
+    ["sg-taobao-dbd210ccb0be3d7bccaf9234","Merino-style cardigan"],
+    ["sg-taobao-e7aee031e9def78ab4687c5c","Pleated tailored trousers"],
+    ["sg-taobao-ae4f5afadf09ff258f6c826f","Poplin shirt dress"],
+    ["personal-taobao-969193838242","Half-zip knit sweater"],
+    ["sg-taobao-680738d6e1efec3ee735291f","Belted blazer & trousers"],
+    ["sg-taobao-b13b589d540861db5d386cfd","Long-sleeve polo shirt"]
+  ] as const;
+  const featured=edit.flatMap(([id,title])=>{
+    const p=findPersonalProduct(id);
+    if(!p||!isEnrichedPersonalProduct(p)||!/zaba/i.test(p.collectedDetails?.sellerName||""))return [];
+    return [{p,title}];
+  });
   return <main className="hm-home">
     <Header/>
     <AtelierHero products={products}/>
 
     <section className="hm-featured hm-shell" aria-labelledby="hm-featured-title">
       <div className="hm-featured-heading">
-        <div><h2 id="hm-featured-title">Explore the catalogue</h2><p className="hm-featured-subtitle">A selection of products from our marketplace directory.</p></div>
-        <Link className="hm-featured-view-all" href="/search">Explore all products <Arrow up/></Link>
+        <div><h2 id="hm-featured-title">Explore the catalogue</h2><p className="hm-featured-subtitle">A considered edit of eight pieces from ZABA, for women and men.</p></div>
+        <Link className="hm-featured-view-all" href="/shop-for-yourself">Explore all products <Arrow up/></Link>
       </div>
       {featured.length>0
-        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured.slice(0,4).map((product,i)=><ProductCard key={product.canonicalId||product.doppelProductId||i} product={product} eager={i<2} titleOverride={editorialNames[product.doppelProductId||""]}/>)}</div>
-        : <div className="hm-featured-empty"><p>Our next edit is on its way.</p><Link href="/search">Browse all products <Arrow up/></Link></div>}
+        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured.map(({p,title},i)=><ProductCard key={p.id} product={{doppelProductId:p.id,title:p.name,category:p.category,imageUrl:p.imageUrl,images:p.collectedDetails?.images||[],originalMarketplaceUrl:p.originalUrl,sourceMarketplace:"Taobao",hasPartnerDetails:true}} eager={i<2} titleOverride={title} hrefOverride={"/shop-for-yourself/"+encodeURIComponent(p.id)+"?audience="+p.gender} priceOverride={personalPrice(p)} priceNoteOverride="Reference price"/>)}</div>
+        : <div className="hm-featured-empty"><p>Our next edit is on its way.</p><Link href="/shop-for-yourself">Browse all products <Arrow up/></Link></div>}
     </section>
 
     <div className="hm-bottom hm-shell">
