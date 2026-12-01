@@ -28,7 +28,7 @@ const resultPath=(shard:number)=>PREFIX+"progress/"+shard+".json";
 function upcomingScheduledShard(now=Date.now()):{at:string;shard:number}|null{
  const result:{at:string;shard:number;ms:number}[]=[];
  const current=new Date(now);
- for(const job of cronConfig.crons){
+ for(const job of (cronConfig.crons as readonly {path:string;schedule:string}[])){
   const match=/^\/api\/cron\/buckydrop-enrichment\/(\d+)$/.exec(job.path);
   const time=/^(\d{1,2}) (\d{1,2}) \* \* \*$/.exec(job.schedule);
   if(!match||!time)continue;
