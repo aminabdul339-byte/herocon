@@ -1,44 +1,19 @@
 {
-  "crons": [
+  "git": {
+    "deploymentEnabled": {
+      "herocon-lab": false
+    }
+  },
+  "crons": [],
+  "headers": [
     {
-      "path": "/api/cron/flower-gift-shop-import",
-      "schedule": "56 11 25 11 *"
-    },
-    {
-      "path": "/api/cron/supplier-908313261357-import",
-      "schedule": "0 9 26 11 *"
-    },
-    {
-      "path": "/api/cron/category-audit/0",
-      "schedule": "8 12 25 11 *"
-    },
-    {
-      "path": "/api/cron/category-audit/1",
-      "schedule": "15 12 25 11 *"
-    },
-    {
-      "path": "/api/cron/category-audit/2",
-      "schedule": "22 12 25 11 *"
-    },
-    {
-      "path": "/api/cron/category-audit/3",
-      "schedule": "29 12 25 11 *"
-    },
-    {
-      "path": "/api/cron/full-catalogue-audit/0",
-      "schedule": "45 15 25,26 11 *"
-    },
-    {
-      "path": "/api/cron/full-catalogue-audit/1",
-      "schedule": "52 15 25,26 11 *"
-    },
-    {
-      "path": "/api/cron/full-catalogue-audit/2",
-      "schedule": "59 15 25,26 11 *"
-    },
-    {
-      "path": "/api/cron/full-catalogue-audit/3",
-      "schedule": "6 16 25,26 11 *"
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ]
 }
