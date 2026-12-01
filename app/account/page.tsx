@@ -22,7 +22,7 @@ function savePendingSelection(userId:string){
   localStorage.removeItem(PENDING_CART_KEY);
   const d=JSON.parse(raw) as {version?:number;rows?:CartItem[];requestedAt?:number};
   if(d.version!==1||typeof d.requestedAt!=="number"||Date.now()-d.requestedAt>30*60*1000||
-   !Array.isArray(d.rows)||d.rows.length>20)return false;
+   !Array.isArray(d.rows)||d.rows.length>100)return false;
   const key=cartStorageKey(userId);
   const previous:unknown=JSON.parse(localStorage.getItem(key)||"[]");
   const existing:CartItem[]=Array.isArray(previous)?previous.filter(v=>

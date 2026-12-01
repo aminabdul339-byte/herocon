@@ -8,6 +8,7 @@ import {ExternalArrowIcon} from "@/components/ShopIcons";
 import {variantsFor} from "@/lib/catalogue";
 import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {personalDisplayLink} from "@/lib/personal-display-link";
+import {planningCartRows} from "@/lib/personal-cart-plan";
 import type {PreviewRow} from "@/lib/personal-option-preview";
 import {useCart,type CartItem,PENDING_CART_KEY} from "@/components/CartProvider";
 import type {Product} from "@/lib/types";
@@ -21,7 +22,7 @@ const formatGBP=(amount:number)=>"£"+amount.toFixed(2);
 
 export default function ProductExperience({product,id,title,images,price,buckydropEnabled=false,initialSource,initialFx,sourceLookupFailed=false,gbpOnly=false,customProductPath,fulfillbotPilotOwner=false,ownerDirectBuy=false,wholesale=false,displayListingUrl,previewRows}:{product:Product;id:string;title:string;images:string[];price:string;buckydropEnabled?:boolean;initialSource?:DisplaySupplierDetails;initialFx?:ForexRate;sourceLookupFailed?:boolean;gbpOnly?:boolean;customProductPath?:string;fulfillbotPilotOwner?:boolean;ownerDirectBuy?:boolean;wholesale?:boolean;displayListingUrl?:string;previewRows?:PreviewRow[]}){
  const router=useRouter();
- const {addItems,account,refreshAccount}=useCart();
+ const {addItems,account,hydrated,refreshAccount}=useCart();
  const originalVariants=useMemo(()=>variantsFor(product),[product]);
  const colours=[...new Set([...(product.colours||[]),...originalVariants.map(v=>v.colour).filter((x):x is string=>!!x)])];
  const sizes=[...new Set([...(product.sizes||[]),...originalVariants.map(v=>v.size).filter((x):x is string=>!!x)])];
@@ -112,7 +113,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const descriptionOriginalLanguage=/[\u3400-\u9fff]/.test(description);
  const sellerOverview=sellerSpecificationOverview(detailAttributes,product.category);
  const updatePreviewQuantity=(key:string,delta:number)=>{
-  setActiveSku(key);setImage(0);
+  setActiveSku(key);setImage(0);setCartMessage("");
   setQuantities(previous=>({...previous,[key]:Math.max(0,Math.min(999,(previous[key]||0)+delta))}));
  };
  const updateQuantity=(skuCode:string,delta:number)=>{
@@ -131,17 +132,19 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  async function handleCart(buyNow:boolean){
   // Catalogue-only items can still be saved to a draft cart. Live checkout
   // remains disabled; final selected SKU, price and stock require a fresh check.
-  if(browseOnly){setCartMessage("Please confirm the options on the original listing.");return;}
-  if(!marketplace){setCartMessage("This product does not have a direct marketplace link.");return;}
+  if(browseOnly&&buyNow){setCartMessage("Please confirm the options on the original listing.");return;}
+  if(!listing){setCartMessage("This product does not have a direct marketplace link.");return;}
   if(outOfStock){setCartMessage("The seller currently lists this product as unavailable.");return;}
-  const productPath=customProductPath|| (id==="linked-product"?"/find-product?url="+encodeURIComponent(marketplace):"/product/"+encodeURIComponent(id));
-  const common={productId:id,productPath,title,image:gallery[chosenIndex]||product.imageUrl,marketplaceUrl:marketplace,domesticFreightCny:source?.chinaDomesticFreight??null};
+  const productPath=customProductPath|| (id==="linked-product"?"/find-product?url="+encodeURIComponent(listing):"/product/"+encodeURIComponent(id));
+  const common={productId:id,productPath,title,image:gallery[chosenIndex]||product.imageUrl,marketplaceUrl:listing,domesticFreightCny:source?.chinaDomesticFreight??null};
   let rows:CartItem[]=[];
-  if(source&&source.variants.length>0){
+  if(previewOnly){
+   rows=planningCartRows(common,possibleOptions,quantities,activePreview,product.priceGBP??null);
+  }else if(source&&source.variants.length>0){
    const chosen=selectedRows.length?selectedRows:(sourceVariant&&sourceVariant.stock!==0?[sourceVariant]:[]);
    rows=chosen.map(variant=>({
     ...common,
-    key:marketplace+"::"+variant.skuCode,
+    key:listing+"::"+variant.skuCode,
     skuCode:variant.skuCode,
     variant:variant.options.map(p=>p.name+": "+p.value).join(" / ")||variant.title,
     quantity:selectedRows.length?quantities[variant.skuCode]:1,
@@ -155,13 +158,14 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    const fallbackPrice=fallbackCNY??originalMatching?.price??product.priceGBP??(price.startsWith("£")?Number(price.slice(1).replace(/,/g,"")):null);
    rows=[{
     ...common,
-    key:marketplace+"::"+(originalMatching?.id||"standard"),
+    key:listing+"::"+(originalMatching?.id||"standard"),
     variant:variantName,
     quantity:singleQuantity,
     unitPrice:source?(source.offerPrice??source.listPrice):typeof fallbackPrice==="number"&&Number.isFinite(fallbackPrice)?fallbackPrice:null,
     currency:source||fallbackCNY!=null?"CNY":"GBP"
    }];
   }
+  if(displayOnly&&!previewOnly)rows=rows.map(({skuCode:_,...row})=>({...row,key:listing+"::plan::"+JSON.stringify(row.variant),planningOnly:true,domesticFreightCny:null}));
   if(!rows.length){setCartMessage("Please choose an available seller option.");return;}
   // Adding to the cart requires a FREE verified account; no membership or
   // payment is asked for until the buyer actually requests checkout.
@@ -180,6 +184,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    setCartMessage("Create a free account or sign in to keep this selection. No membership charge is required to add products.");
    return;
   }
+  if(!hydrated){setCartMessage("Your cart is loading. Please try again.");return;}
   addItems(rows);
   setCartMessage(rows.length===1?"Added to your cart.":"Selected options added to your cart.");
   if(buyNow)router.push(verified.ownerPremium?"/cart":"/membership/activate?next="+encodeURIComponent("/cart?checkout=1"));
@@ -269,13 +274,13 @@ export default function ProductExperience({product,id,title,images,price,buckydr
       <div className="hc-simple-quantity"><span>Quantity</span><div className="sc-sku-qty"><button type="button" onClick={()=>setSingleQuantity(Math.max(1,singleQuantity-1))} disabled={singleQuantity<=1}>−</button><output>{singleQuantity}</output><button type="button" onClick={()=>setSingleQuantity(Math.min(999,singleQuantity+1))}>+</button></div></div>
     </>}
     <div className="hc-buy-actions">
-     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||browseOnly}>Add to cart</button>
+     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"}>Add to cart</button>
      {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
     {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>Owner Premium active. Test checkout only; no real charge.</p>}
     {cartMessage&&<p className="hc-cart-feedback" role="status">{cartMessage} {cartMessage.includes("Added")&&<Link href="/cart">View cart <ArrowIcon direction="right"/></Link>}</p>}
-    <p className="hc-checkout-note">{browseOnly?"Direct listing only. Herocon ordering is not available for these options yet.":ownerDirectBuy?"Owner test checkout · real purchases are disabled.":account.status==="authenticated"?"Add products to your cart to plan your order. Checkout is not yet available to the public.":"Create a free account to plan your order. Checkout is not yet available to the public."}</p>
+    <p className="hc-checkout-note">{browseOnly?"Add to your cart to plan your order. Supplier options, stock and prices require confirmation before checkout.":ownerDirectBuy?"Owner test checkout · real purchases are disabled.":account.status==="authenticated"?"Add products to your cart to plan your order. Checkout is not yet available to the public.":"Create a free account to plan your order. Checkout is not yet available to the public."}</p>
     <div className="hc-editorial-accordions" aria-label="Sourcing information">
       <details><summary>Pricing &amp; delivery</summary>
        {stockConflict&&<p>Saved supplier listing status and variant stock disagree. Availability must be confirmed before purchasing. You can still plan items in your cart.</p>}
@@ -326,7 +331,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     </aside>
    </div>
   </section>
-  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{browseOnly?<a href={listing!} target="_blank" rel="noopener noreferrer">View original listing</a>:<ProductBuyNowLink arrow/>}</div>
+  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{browseOnly?<button type="button" disabled={outOfStock||!listing||!hydrated||account.status==="checking"} onClick={()=>void handleCart(false)}>Add to cart</button>:<ProductBuyNowLink arrow/>}</div>
  </>;
 }
 function Selector({label,value,items,set}:{label:string;value?:string;items:string[];set:(v:string)=>void}){

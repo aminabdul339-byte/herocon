@@ -13,6 +13,8 @@ export type CartItem={
  marketplaceUrl:string;
  variant:string;
  skuCode?:string;
+ /** Recorded options only; must never be submitted to checkout. */
+ planningOnly?:boolean;
  source?: "hiobuy";
  quantity:number;
  unitPrice:number|null;
@@ -55,6 +57,7 @@ function validItem(v:unknown):v is CartItem{
   &&typeof item.quantity==="number"&&Number.isFinite(item.quantity)&&item.quantity>=1
   &&(item.unitPrice===null||(typeof item.unitPrice==="number"&&Number.isFinite(item.unitPrice)&&item.unitPrice>=0))
   &&(item.selected===undefined||typeof item.selected==="boolean")
+  &&(item.planningOnly===undefined||item.planningOnly===true&&item.skuCode===undefined)
   &&(item.source===undefined||item.source==="hiobuy");
 }
 export function CartProvider({children}:{children:React.ReactNode}){
@@ -106,7 +109,7 @@ export function CartProvider({children}:{children:React.ReactNode}){
    const map=new Map(previous.map(item=>[item.key,item]));
    for(const item of nextItems.filter(validItem)){
     const existing=map.get(item.key);
-    if(existing)map.set(item.key,{...item,quantity:clamp(existing.quantity+item.quantity),domesticFreightCny:validFreight(item.domesticFreightCny)?item.domesticFreightCny:existing.domesticFreightCny,selected:existing.selected!==false});
+    if(existing)map.set(item.key,{...item,quantity:clamp(existing.quantity+item.quantity),domesticFreightCny:item.planningOnly?null:validFreight(item.domesticFreightCny)?item.domesticFreightCny:existing.domesticFreightCny,selected:existing.selected!==false});
     else if(map.size<MAX_LINES)map.set(item.key,{...item,quantity:clamp(item.quantity),selected:true});
    }
    return [...map.values()];
@@ -123,7 +126,7 @@ export function CartProvider({children}:{children:React.ReactNode}){
  }
  function removeItem(key:string){setItems(previous=>previous.filter(item=>item.key!==key));}
  function clearCart(){setItems([]);}
- const updateFreight=(rates:Record<string,number|null>)=>setItems(previous=>previous.map(i=>{const url=normalizeMarketplaceLink(i.marketplaceUrl);const fee=url?rates[url]:undefined;return validFreight(fee)?{...i,domesticFreightCny:fee}:i;}));
+ const updateFreight=(rates:Record<string,number|null>)=>setItems(previous=>previous.map(i=>{const url=i.planningOnly?null:normalizeMarketplaceLink(i.marketplaceUrl);const fee=url?rates[url]:undefined;return validFreight(fee)?{...i,domesticFreightCny:fee}:i;}));
  const count=items.reduce((sum,item)=>sum+item.quantity,0);
  const value={items,count,hydrated,account,refreshAccount,addItems,updateQuantity,setItemSelected,selectAllItems,removeItem,clearCart,updateFreight};
  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

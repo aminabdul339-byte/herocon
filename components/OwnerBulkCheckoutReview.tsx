@@ -30,7 +30,7 @@ export default function OwnerBulkCheckoutReview(){
  const missingSku=selected.filter(item=>!item.skuCode);
  const invalidQuantity=selected.filter(item=>!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>99);
  const hasHio=selected.some(item=>item.source==="hiobuy"||item.productId.startsWith("hiobuy:"));
- const canVerify=!hasHio&&selected.length>0&&selected.length<=MAX_OPTIONS&&missingSku.length===0&&invalidQuantity.length===0;
+ const canVerify=!selected.some(item=>item.planningOnly)&&!hasHio&&selected.length>0&&selected.length<=MAX_OPTIONS&&missingSku.length===0&&invalidQuantity.length===0;
  const key=selected.map(item=>[item.key,item.skuCode||"",item.quantity,item.selected].join("::")).join("|");
  const [working,setWorking]=useState(false);
  const [error,setError]=useState("");
