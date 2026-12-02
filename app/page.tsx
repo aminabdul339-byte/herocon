@@ -7,7 +7,13 @@ import {productId} from "@/lib/catalogue";
 import AtelierHero from "@/components/AtelierHero";
 import ProductCard from "@/components/ProductCard";
 import {getBrowseProducts as getProducts} from "@/lib/catalogue-server";
-import {findPersonalProduct,isEnrichedPersonalProduct,productPrice as personalPrice} from "@/lib/personal-shop";
+import {personalAll} from "@/lib/catalogue-access";
+import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
+import {getPersonalShopRates} from "@/lib/personal-shop-fx";
+import ShopPersonalCard from "@/components/ShopPersonalCard";
+import {attachSavedPartnerImages} from "@/lib/catalogue-priority";
+import {enrichVisibleProductCards} from "@/lib/marketplace-source-enrichment";
+import type {Product} from "@/lib/types";
 import type {Metadata} from "next";
 import "./discovery-studio.css";
 
@@ -28,28 +34,48 @@ export default async function Home(){
   // The homepage is an editorial selection across both real catalogues.
   // Every pin uses an existing listing, not a generated or substitute image.
   const edit=[
-    {kind:"personal",id:"sg-taobao-96862fa5c7c6e63cd17ae5ad",title:"Double-breasted coat"},
-    {kind:"business",id:"0pScWlIvUnsPo8KAske6Mw",title:"Structured shell handbag"},
-    {kind:"business",id:"sRighigH_nlLEb2RZKDrHg",title:"Retro mesh trainers"},
-    {kind:"business",id:"qLiCZEEhOnut6fHdkH-Bow",title:"Round-cut moissanite ring"},
-    {kind:"business",id:"YZ83IwkNXmZvD7Vni39yAA",title:"Nordic marble table lamp"},
-    {kind:"personal",id:"sg-taobao-abec3e0421e5f672b1af33fc",title:"Suede-style shirt jacket"},
-    {kind:"business",id:"QRkNuDVdU8HbIIdmIF7nnw",title:"Classic slip-on loafers"},
-    {kind:"business",id:"GmjNEpN_E9yFppiamWYIJA",title:"Square-frame sunglasses"},
-    {kind:"personal",id:"sg-taobao-60d4614fa7a84b736f57cecc",title:"Square-neck jacquard mini dress"},
-    {kind:"business",id:"8L5119Y5oUO0MLVrT_w9Uw",title:"Sculptural ceramic vase"},
-    {kind:"business",id:"qppWrroX2bKjPNutYU-ZWQ",title:"Pointed-toe occasion heels"},
-    {kind:"business",id:"HEWCWVJ5M7RL3Y-J_uV0bg",title:"Body-wave lace-front wig"}
+    {kind:"personal",id:"sg-taobao-96862fa5c7c6e63cd17ae5ad"},
+    {kind:"business",id:"0pScWlIvUnsPo8KAske6Mw"},
+    {kind:"business",id:"sRighigH_nlLEb2RZKDrHg"},
+    {kind:"business",id:"qLiCZEEhOnut6fHdkH-Bow"},
+    {kind:"business",id:"YZ83IwkNXmZvD7Vni39yAA"},
+    {kind:"personal",id:"sg-taobao-abec3e0421e5f672b1af33fc"},
+    {kind:"business",id:"QRkNuDVdU8HbIIdmIF7nnw"},
+    {kind:"business",id:"GmjNEpN_E9yFppiamWYIJA"},
+    {kind:"personal",id:"sg-taobao-60d4614fa7a84b736f57cecc"},
+    {kind:"business",id:"8L5119Y5oUO0MLVrT_w9Uw"},
+    {kind:"business",id:"qppWrroX2bKjPNutYU-ZWQ"},
+    {kind:"business",id:"HEWCWVJ5M7RL3Y-J_uV0bg"}
   ] as const;
-  const featured=edit.flatMap<{product:import("@/lib/types").Product;title:string;href:string;price?:string;priceNote?:string;kind:"personal"|"business"}>(entry=>{
+  // Use the same eligibility, names, prices and saved-detail readers as the
+  // catalogue pages. Pins specify order only, never separate product titles.
+  const [women,men,rates]=await Promise.all([personalAll("women"),personalAll("men"),getPersonalShopRates()]);
+  const personalById=new Map([...women,...men].map(p=>[p.id,p]));
+  const businessById=new Map(all.map(p=>[productId(p),p]));
+  const personalPins=edit.flatMap(entry=>{
+    const p=entry.kind==="personal"?personalById.get(entry.id):undefined;
+    return p?[p]:[];
+  });
+  const businessPins=edit.flatMap(entry=>{
+    const p=entry.kind==="business"?businessById.get(entry.id):undefined;
+    return p?.imageUrl&&p.originalMarketplaceUrl?[p]:[];
+  });
+  const [personalCards,partnerCards,sourceCards]=await Promise.all([
+    enrichPersonalCards(personalPins),attachSavedPartnerImages(businessPins),enrichVisibleProductCards(businessPins)
+  ]);
+  const enrichedBusiness:Product[]=partnerCards.map((p,i)=>{
+    const other=sourceCards[i];
+    return other?.hasPartnerDetails?{...p,...other,supplierTitle:other.supplierTitle||p.supplierTitle,images:[...new Set([p.imageUrl,...(other.images||[]),...(p.images||[])].filter((url):url is string=>!!url))].slice(0,12),imageUrl:p.imageUrl||other.imageUrl,sellerName:other.sellerName||p.sellerName,variantCount:other.variantCount??p.variantCount}:p;
+  });
+  const personalCardsById=new Map(personalCards.map(p=>[p.id,p]));
+  const businessCardsById=new Map(enrichedBusiness.map(p=>[productId(p),p]));
+  const featured=edit.flatMap(entry=>{
     if(entry.kind==="personal"){
-      const p=findPersonalProduct(entry.id);
-      if(!p||!isEnrichedPersonalProduct(p)||!p.imageUrl||!p.originalUrl)return [];
-      return [{product:{doppelProductId:p.id,title:p.name,category:p.category,imageUrl:p.imageUrl,images:p.collectedDetails?.images||[],originalMarketplaceUrl:p.originalUrl,sourceMarketplace:"Taobao" as const,hasPartnerDetails:true},title:entry.title,href:"/shop-for-yourself/"+encodeURIComponent(p.id)+"?audience="+(p.gender==="men"?"men":"women"),price:personalPrice(p),priceNote:"Reference price",kind:entry.kind}];
+      const product=personalCardsById.get(entry.id);
+      return product?[{id:entry.id,kind:entry.kind,node:<ShopPersonalCard product={product} rates={rates} audience={product.gender==="men"?"men":"women"}/>}]:[];
     }
-    const p=all.find(p=>productId(p)===entry.id&&p.imageUrl&&p.originalMarketplaceUrl);
-    if(!p)return [];
-    return [{product:p,title:entry.title,href:"/product/"+encodeURIComponent(productId(p)),price:undefined,priceNote:undefined,kind:entry.kind}];
+    const product=businessCardsById.get(entry.id);
+    return product?[{id:entry.id,kind:entry.kind,node:<ProductCard product={product}/>}]:[];
   });
   return <main className="hm-home">
     <div className="hm-top-immersive">
@@ -63,7 +89,7 @@ export default async function Home(){
         <div className="hm-edit-links"><Link className="hm-featured-view-all" href="/shop-for-yourself">Shop for yourself <Arrow up/></Link><Link className="hm-featured-view-all" href="/search">Explore all products <Arrow up/></Link></div>
       </div>
       {featured.length>0
-        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured.map(({product,title,href,price,priceNote,kind},i)=><div key={productId(product)} className={"hm-edit-item hm-edit-"+kind}><ProductCard product={product} eager={i<2} titleOverride={title} hrefOverride={href} priceOverride={price} priceNoteOverride={priceNote}/></div>)}</div>
+        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured.map(({id,kind,node})=><div key={id} className={"hm-edit-item hm-edit-"+kind}>{node}</div>)}</div>
         : <div className="hm-featured-empty"><p>Our next edit is on its way.</p><Link href="/shop-for-yourself">Browse all products <Arrow up/></Link></div>}
     </section>
 
