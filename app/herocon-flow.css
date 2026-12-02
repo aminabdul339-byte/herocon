@@ -150,7 +150,9 @@ html body .hc-site .hm-home .hm-top-immersive .hd-card-photo{aspect-ratio:1.27}
 /* Noir Rose: editorial catalogue transition. Homepage only; shared product
    cards retain their real links, prices, status and all interaction logic. */
 html body .hc-site .hm-home .hm-featured{
- width:min(1440px,calc(100% - clamp(36px,10vw,176px)));
+ box-sizing:border-box;
+ width:100%!important;max-width:none!important;margin-inline:0;
+ padding-inline:clamp(20px,2.5vw,48px);
  padding-top:clamp(48px,7vw,96px);
 }
 html body .hc-site .hm-home .hm-featured-heading{
@@ -203,7 +205,7 @@ html body .hc-site .hm-home .hm-top-immersive :where(a,button):focus-visible{
  html body .hc-site .hm-home .hm-featured-grid .hc-product-card:hover .hc-card-photo-link img{transform:scale(1.025)}
 }
 @media(max-width:700px){
- html body .hc-site .hm-home .hm-featured{width:calc(100% - 36px);padding-top:42px}
+ html body .hc-site .hm-home .hm-featured{width:100%!important;padding-inline:16px;padding-top:42px}
  html body .hc-site .hm-home .hm-featured-heading{align-items:flex-start;flex-direction:column;gap:14px;padding-bottom:17px;margin-bottom:17px}
  html body .hc-site .hm-home .hm-featured-grid{gap:22px 12px}
  html body .hc-site .hm-home .hm-featured-grid .hc-card-info{padding:11px 1px 0}
