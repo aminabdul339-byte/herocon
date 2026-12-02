@@ -98,3 +98,50 @@ html body .hc-site .hm-home .hm-featured-grid .hc-image-wrap{aspect-ratio:4/5;ba
 html body .hc-site .hm-home .hm-featured-grid .hc-card-photo-link img{object-fit:cover}
 @media(max-width:1000px){html body .hc-site .hm-home .hd-studio{gap:22px;padding:30px}html body .hc-site .hm-home .hd-scene{gap:10px}}
 @media(max-width:700px){html body .hc-site .hm-home .hd-studio{grid-template-columns:minmax(0,1fr);padding:25px 18px;gap:26px;border-radius:14px}html body .hc-site .hm-home .hd-studio h1{font-size:clamp(44px,11vw,62px)!important}html body .hc-site .hm-home .hd-scene{max-width:none}html body .hc-site .hm-home .hm-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html body .hc-site .hm-home .hm-featured{padding-top:36px}}
+
+/* Lab: one immersive, edge-to-edge homepage opening. */
+html body .hc-site .hm-home .hm-top-immersive{
+ width:100%;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at 93% 32%,#6d485c 0,transparent 57%),linear-gradient(120deg,#211e22,#3a2d37 70%,#493443);
+ color:#f8f1eb;
+}
+html body .hc-site .hm-home .hm-top-immersive .sc-header{
+ position:relative;top:auto;width:100%;background:transparent!important;border:0!important;border-bottom:1px solid #e3b4c426!important;box-shadow:none!important;backdrop-filter:none!important;color:#f8f1eb;
+}
+html body .hc-site .hm-home .hm-top-immersive .sc-nav-inner{
+ width:100%;max-width:none;padding-inline:clamp(24px,5vw,88px);min-height:76px;
+}
+html body .hc-site .hm-home .hm-top-immersive .sc-wordmark{color:#f8f1eb!important}
+html body .hc-site .hm-home .hm-top-immersive .sc-wordmark span{color:#d8a5b7!important}
+html body .hc-site .hm-home .hm-top-immersive :is(.sc-desktop-links a,.hc-cart-nav-link,.hc-mobile-account-link,.hc-mobile-cart-link){color:#f8f1eb!important;border-color:#e3b4c455!important}
+html body .hc-site .hm-home .hm-top-immersive :is(.sc-desktop-links a,.hc-cart-nav-link):hover{color:#e3b4c4!important}
+html body .hc-site .hm-home .hm-top-immersive .hc-nav-cart-count{background:#e3b4c4!important;color:#211e22!important}
+html body .hc-site .hm-home .hm-top-immersive .sc-mobile-toggle{background:#ffffff0b!important;border-color:#e3b4c455!important}
+html body .hc-site .hm-home .hm-top-immersive .sc-mobile-toggle span{background:#f8f1eb!important}
+html body .hc-site .hm-home .hm-top-immersive .sc-mobile-menu{background:#30262f!important;border-color:#e3b4c455!important;box-shadow:0 18px 42px #211e2260}
+html body .hc-site .hm-home .hm-top-immersive .sc-mobile-menu a{color:#f8f1eb!important;border-bottom-color:#e3b4c42b!important}
+html body .hc-site .hm-home .hm-top-immersive .sc-mobile-menu a svg{color:#d8a5b7!important}
+html body .hc-site .hm-home .hm-top-immersive .hd-studio{
+ flex:1 0 auto;width:100%!important;max-width:none!important;margin:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ padding:clamp(32px,5vh,72px) clamp(24px,5vw,88px)!important;
+ gap:clamp(26px,5vw,90px);grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+ align-items:center;
+}
+html body .hc-site .hm-home .hm-top-immersive .hd-studio-copy{width:100%;max-width:680px;justify-self:start}
+html body .hc-site .hm-home .hm-top-immersive .hd-studio h1{font-size:clamp(48px,6vw,96px)!important;max-width:none}
+html body .hc-site .hm-home .hm-top-immersive .hd-studio-description{max-width:510px}
+html body .hc-site .hm-home .hm-top-immersive .hd-scene{
+ max-width:min(100%,clamp(430px,calc(100svh - 155px),730px));justify-self:end;margin-inline:0;gap:clamp(12px,1.25vw,20px);
+}
+html body .hc-site .hm-home .hm-top-immersive .hd-card-photo{aspect-ratio:1.27}
+@media(max-width:1000px){
+ html body .hc-site .hm-home .hm-top-immersive .sc-nav-inner{padding-inline:24px;min-height:68px}
+ html body .hc-site .hm-home .hm-top-immersive .hd-studio{padding:36px 28px!important;gap:24px}
+}
+@media(max-width:700px){
+ html body .hc-site .hm-home .hm-top-immersive .sc-nav-inner{padding-inline:16px;min-height:64px}
+ html body .hc-site .hm-home .hm-top-immersive .hd-studio{grid-template-columns:minmax(0,1fr);padding:36px 18px 32px!important;gap:28px;align-content:center}
+ html body .hc-site .hm-home .hm-top-immersive .hd-studio h1{font-size:clamp(44px,11vw,66px)!important}
+ html body .hc-site .hm-home .hm-top-immersive .hd-scene{max-width:100%;justify-self:stretch;gap:10px}
+}
