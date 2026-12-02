@@ -13,6 +13,7 @@ import "./brand-system-2026.css";
 import "./brand-refinement-2026.css";
 import "./product-refinement.css";
 import "./herocon-flow.css";
+import "./noir-rose.css";
 import type {Metadata} from "next";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import {CartProvider} from "@/components/CartProvider";
