@@ -41,8 +41,10 @@ export default async function Home(){
     return [{p,title}];
   });
   return <main className="hm-home">
-    <Header/>
-    <AtelierHero products={products}/>
+    <div className="hm-top-immersive">
+      <Header/>
+      <AtelierHero products={products}/>
+    </div>
 
     <section className="hm-featured hm-shell" aria-labelledby="hm-featured-title">
       <div className="hm-featured-heading">
