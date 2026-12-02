@@ -145,3 +145,71 @@ html body .hc-site .hm-home .hm-top-immersive .hd-card-photo{aspect-ratio:1.27}
  html body .hc-site .hm-home .hm-top-immersive .hd-studio h1{font-size:clamp(44px,11vw,66px)!important}
  html body .hc-site .hm-home .hm-top-immersive .hd-scene{max-width:100%;justify-self:stretch;gap:10px}
 }
+
+
+/* Noir Rose: editorial catalogue transition. Homepage only; shared product
+   cards retain their real links, prices, status and all interaction logic. */
+html body .hc-site .hm-home .hm-featured{
+ width:min(1440px,calc(100% - clamp(36px,10vw,176px)));
+ padding-top:clamp(48px,7vw,96px);
+}
+html body .hc-site .hm-home .hm-featured-heading{
+ display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+ padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--hc-border);
+}
+html body .hc-site .hm-home .hm-featured-subtitle{
+ max-width:48ch;font-size:14px;line-height:1.65;
+}
+html body .hc-site .hm-home .hm-featured-view-all{
+ display:inline-flex;align-items:center;gap:10px;flex-shrink:0;
+ border-radius:8px;padding:12px 16px;min-height:44px;
+ background:transparent!important;color:var(--hc-brand)!important;
+ text-decoration:none;
+}
+html body .hc-site .hm-home .hm-featured-view-all:hover{
+ background:var(--hc-soft)!important;
+}
+html body .hc-site .hm-home .hm-featured-grid{gap:clamp(16px,2vw,28px)}
+html body .hc-site .hm-home .hm-featured-grid .hc-product-card{
+ display:flex;flex-direction:column;min-width:0;
+ padding:0 0 14px;border:0!important;border-radius:0;
+ background:transparent!important;box-shadow:none!important;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-image-wrap{
+ border-radius:9px;overflow:hidden;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-photo-link img{
+ transition:transform .35s ease;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-info{
+ flex:1;display:flex;flex-direction:column;padding:14px 2px 0;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-info h3{
+ font-size:14px;line-height:1.45;min-height:40px;height:40px;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-price{
+ font-size:19px;font-weight:600;letter-spacing:-.02em;
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-bottom{
+ margin-top:auto;padding-top:12px;border-top:1px solid var(--hc-border);
+}
+html body .hc-site .hm-home .hm-featured-grid .hc-card-supplier-status{
+ margin-bottom:12px;
+}
+html body .hc-site .hm-home .hm-top-immersive :where(a,button):focus-visible{
+ outline:2px solid #f0cbd7;outline-offset:4px;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html body .hc-site .hm-home .hm-featured-grid .hc-product-card:hover .hc-card-photo-link img{transform:scale(1.025)}
+}
+@media(max-width:700px){
+ html body .hc-site .hm-home .hm-featured{width:calc(100% - 36px);padding-top:42px}
+ html body .hc-site .hm-home .hm-featured-heading{align-items:flex-start;flex-direction:column;gap:14px;padding-bottom:17px;margin-bottom:17px}
+ html body .hc-site .hm-home .hm-featured-grid{gap:22px 12px}
+ html body .hc-site .hm-home .hm-featured-grid .hc-card-info{padding:11px 1px 0}
+ html body .hc-site .hm-home .hm-featured-grid .hc-card-info h3{font-size:13px;min-height:38px;height:38px}
+ html body .hc-site .hm-home .hm-featured-grid .hc-price{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .hc-site .hm-home .hm-featured-grid .hc-card-photo-link img{transition:none}
+}
