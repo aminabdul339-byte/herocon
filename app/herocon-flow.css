@@ -215,3 +215,16 @@ html body .hc-site .hm-home .hm-top-immersive :where(a,button):focus-visible{
 @media(prefers-reduced-motion:reduce){
  html body .hc-site .hm-home .hm-featured-grid .hc-card-photo-link img{transition:none}
 }
+
+
+/* Homepage edit: consistent framing across fashion and smaller objects.
+   Preserve the full supplier photo rather than cropping away product details. */
+html body .hc-site .hm-home .hm-edit-item{min-width:0;display:flex}
+html body .hc-site .hm-home .hm-edit-item .hc-product-card{width:100%;border-radius:0!important}
+html body .hc-site .hm-home .hm-edit-item .hc-image-wrap{aspect-ratio:4/5;background:#eee9e4;border-radius:9px}
+html body .hc-site .hm-home .hm-edit-item .hc-card-photo-link img{object-fit:contain;object-position:center}
+html body .hc-site .hm-home .hm-edit-links{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){
+ html body .hc-site .hm-home .hm-edit-links{justify-content:flex-start}
+ html body .hc-site .hm-home .hm-edit-links .hm-featured-view-all{white-space:normal;padding:10px 12px}
+}
