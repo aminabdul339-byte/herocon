@@ -69,7 +69,7 @@ export default async function Home(){
   });
   const personalCardsById=new Map(personalCards.map(p=>[p.id,p]));
   const businessCardsById=new Map(enrichedBusiness.map(p=>[productId(p),p]));
-  const featured=edit.flatMap(entry=>{
+  const featured=edit.flatMap<{id:string;kind:"personal"|"business";node:React.ReactNode}>(entry=>{
     if(entry.kind==="personal"){
       const product=personalCardsById.get(entry.id);
       return product?[{id:entry.id,kind:entry.kind,node:<ShopPersonalCard product={product} rates={rates} audience={product.gender==="men"?"men":"women"}/>}]:[];
