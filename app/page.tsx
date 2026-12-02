@@ -30,7 +30,7 @@ export default async function Home(){
   const edit=[
     {kind:"personal",id:"sg-taobao-96862fa5c7c6e63cd17ae5ad",title:"Double-breasted coat"},
     {kind:"business",id:"0pScWlIvUnsPo8KAske6Mw",title:"Structured shell handbag"},
-    {kind:"personal",id:"sg-taobao-e891f76cb1599e2d5f3d3a44",title:"Ribbed knit midi dress"},
+    {kind:"business",id:"sRighigH_nlLEb2RZKDrHg",title:"Retro mesh trainers"},
     {kind:"business",id:"qLiCZEEhOnut6fHdkH-Bow",title:"Round-cut moissanite ring"},
     {kind:"business",id:"YZ83IwkNXmZvD7Vni39yAA",title:"Nordic marble table lamp"},
     {kind:"personal",id:"sg-taobao-abec3e0421e5f672b1af33fc",title:"Suede-style shirt jacket"},
