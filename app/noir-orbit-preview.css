@@ -118,3 +118,66 @@ html body .hc-site.hc-noir-orbit .hm-home .hd-scene:focus-within .hd-float{anima
 @media(prefers-reduced-motion:reduce){
  html body .hc-site.hc-noir-orbit :is(.hd-float,.hd-studio-copy,.ho-ribbon,.ho-sphere,.ho-ring){animation:none!important;translate:none!important;transition:none!important}
 }
+
+/* Full-bleed Orbit: one background from the navigation to the footer.
+   The gradient is painted at site level, not inside the hero. */
+html body .hc-site.hc-noir-orbit:has(.hm-home){
+ isolation:isolate;position:relative;min-height:100vh;
+ background:
+ radial-gradient(ellipse at 94% 7%,#f5d3bd 0%,#dba8c2 23%,transparent 56%) top center/100% 1100px no-repeat,
+ radial-gradient(ellipse at 80% 70%,#b99bd1 0%,#81649e 30%,transparent 68%) top center/100% 1120px no-repeat,
+ radial-gradient(ellipse at 10% 58%,#80506855 0%,transparent 55%),
+ linear-gradient(150deg,#211e22 0%,#30253c 23%,#5d4161 48%,#493443 70%,#211e22 100%)!important;
+}
+html body .hc-site.hc-noir-orbit .hm-home{
+ position:relative;isolation:isolate;overflow:clip;
+ background:transparent!important;color:#fff8fa;
+}
+html body .hc-site.hc-noir-orbit .hm-home>.ho-landscape{
+ position:absolute;inset:0 0 auto;height:clamp(850px,82vw,1250px);z-index:-1;
+}
+html body .hc-site.hc-noir-orbit .hm-home .hd-studio{
+ width:100%;max-width:1530px;min-height:clamp(610px,56vw,800px);
+ margin:0 auto;padding:clamp(32px,5vw,80px) clamp(24px,6vw,96px);
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:visible;
+}
+html body .hc-site.hc-noir-orbit:has(.hm-home) .sc-header{
+ background:linear-gradient(90deg,#211e225e,#30253c38)!important;
+ border-bottom:1px solid #ffffff22!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+html body .hc-site.hc-noir-orbit:has(.hm-home) .sc-footer{
+ background:#211e225c!important;border-top:1px solid #ffffff26!important;
+}
+html body .hc-site.hc-noir-orbit .hm-home .hd-scene-top{
+ color:#fff8fa;filter:drop-shadow(0 1px 3px #211e2280);
+}
+html body .hc-site.hc-noir-orbit .hm-home :is(.hd-scene-brand,.hd-scene-label){color:#fff8fa}
+html body .hc-site.hc-noir-orbit .hm-home .hd-scene-brand span{color:#f2c6da}
+html body .hc-site.hc-noir-orbit .hm-home .hm-featured{background:transparent!important}
+html body .hc-site.hc-noir-orbit .hm-home .hm-featured h2,
+html body .hc-site.hc-noir-orbit .hm-home .hc-plan-heading :is(h1,h2){color:#fff9fc!important;text-shadow:0 1px 8px #211e2233}
+html body .hc-site.hc-noir-orbit .hm-home :is(.hm-featured-subtitle,.hc-plan-heading>p,.hc-plan-note,.hc-plan-owner,.hm-disclaimer){
+ color:#f3e3ee!important;
+}
+html body .hc-site.hc-noir-orbit .hm-home .hm-featured-view-all{color:#211e22!important;background:#fff9f8!important;border-color:#fff9f8!important}
+html body .hc-site.hc-noir-orbit .hm-home .hm-featured-grid>.hc-product-card{color:#211e22!important}
+html body .hc-site.hc-noir-orbit .hm-home .hm-bottom{
+ background:transparent!important;border-top:1px solid #ffffff35!important;border-radius:0!important;
+}
+html body .hc-site.hc-noir-orbit .hm-home .hm-bottom :is(p,span,a){color:#fff3fa!important}
+html body .hc-site.hc-noir-orbit .hm-home .hc-plan-section{background:transparent!important}
+html body .hc-site.hc-noir-orbit .hm-home .hc-plan-grid{background:#fffaf9!important;color:#211e22}
+@media(max-width:1050px){
+ html body .hc-site.hc-noir-orbit .hm-home .hd-studio{padding:34px 28px;min-height:0}
+}
+@media(max-width:760px){
+ html body .hc-site.hc-noir-orbit:has(.hm-home){
+  background:radial-gradient(ellipse at 100% 23%,#efc3ce 0%,#a583b5 28%,transparent 65%) top center/100% 1050px no-repeat,linear-gradient(160deg,#211e22 0%,#35253e 18%,#674b72 43%,#493443 64%,#211e22 100%)!important;
+ }
+ html body .hc-site.hc-noir-orbit .hm-home .hd-studio{
+  width:100%;padding:30px 18px 25px;gap:27px;
+ }
+ html body .hc-site.hc-noir-orbit .hm-home>.ho-landscape{height:950px}
+ html body .hc-site.hc-noir-orbit .hm-home .hd-studio-copy{max-width:100%}
+}

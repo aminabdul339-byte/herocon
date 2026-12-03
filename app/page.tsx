@@ -47,6 +47,7 @@ export default async function Home(){
     ...(fashion?[<ProductCard key={productId(fashion)} product={fashion} titleOverride={fashion.doppelProductId==="8t3fo9eRc1lLdPqNSasQ2w"?"Bodycon Square-Neck Dress":undefined}/>]:[])
   ];
   return <main className="hm-home">
+    <div className="ho-landscape" aria-hidden="true"><span className="ho-ribbon"/><span className="ho-sphere"/><span className="ho-ring"/><span className="ho-dots"/></div>
     <Header/>
     <AtelierHero products={all}/>
 

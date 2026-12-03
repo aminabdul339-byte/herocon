@@ -18,7 +18,6 @@ export default function AtelierHero({products}:{products:Product[]}){
   return [{id:entry.id,title:entry.title,marketplace:p.sourceMarketplace||entry.marketplace,image:p.imageUrl,price:productPrice(p),position:index+1}];
  });
  return <section className="hd-studio" aria-labelledby="hd-studio-title">
-  <div className="ho-landscape" aria-hidden="true"><span className="ho-ribbon"/><span className="ho-sphere"/><span className="ho-ring"/><span className="ho-dots"/></div>
   <div className="hd-studio-copy">
    <p className="hd-studio-eyebrow"><span aria-hidden="true"/>THE HEROCON MARKETPLACE</p>
    <h1 id="hd-studio-title">Your link<br className="hd-desktop-break"/> to China<span className="hd-brand-dot">.</span></h1>
