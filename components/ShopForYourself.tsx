@@ -9,13 +9,14 @@ import {ratesDisclosure,type ShopFxRates} from "@/lib/shop-price";
 import {type PersonalShopProduct} from "@/lib/personal-shop";
 import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
 import {mixPersonalEdit} from "@/lib/personal-shop-edit";
+import {PERSONAL_CLOTHING_CATEGORIES,personalBrowseCategory,matchesPersonalBrowseCategory} from "@/lib/personal-browse-category";
 
 type Audience="women"|"men";
 type Filters={audience:Audience;category:string;q:string;sort:string;page:number};
 const PER_PAGE=24;
 const ORDER:Record<Audience,string[]>={
- women:["Clothing","Bags","Sunglasses","Jewellery","Shoes","Accessories","Watches"],
- men:["Clothing","Shoes","Sunglasses","Accessories","Bags","Watches","Jewellery"]
+ women:[...PERSONAL_CLOTHING_CATEGORIES,"Bags","Sunglasses","Jewellery","Shoes","Accessories","Watches"],
+ men:[...PERSONAL_CLOTHING_CATEGORIES,"Shoes","Sunglasses","Accessories","Bags","Watches","Jewellery"]
 };
 const genderName:Record<Audience,string>={women:"women's",men:"men's"};
 function nameCompare(a:PersonalShopProduct,b:PersonalShopProduct){return a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});}
@@ -26,16 +27,15 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
  const available=(a:Audience)=>a==="women"?women:men;
  const everything=available(audience);
  const categoryTotals=new Map<string,number>();
- for(const x of everything)categoryTotals.set(x.category,(categoryTotals.get(x.category)||0)+1);
+ for(const x of everything){const key=personalBrowseCategory(x);categoryTotals.set(key,(categoryTotals.get(key)||0)+1);}
  const availableCategories=ORDER[audience].filter(x=>categoryTotals.has(x));
- const category=availableCategories.includes(filters.category)?filters.category:"All";
+ const category=availableCategories.includes(filters.category)||filters.category==="Clothing"?filters.category:"All";
  const query=filters.q.trim().toLowerCase();
- const limitedCategory=category!=="All";
  const source=everything;
- let matching=source.filter(x=>(category==="All"||x.category===category)&&(!query||(x.name+" "+x.category).toLowerCase().includes(query)));
+ let matching=source.filter(x=>matchesPersonalBrowseCategory(x,category)&&(!query||(x.name+" "+x.category+" "+personalBrowseCategory(x)).toLowerCase().includes(query)));
  matching.sort((a,b)=>{
   if(sort==="name")return nameCompare(a,b);
-  const ca=ORDER[audience].indexOf(a.category),cb=ORDER[audience].indexOf(b.category);
+  const ca=ORDER[audience].indexOf(personalBrowseCategory(a)),cb=ORDER[audience].indexOf(personalBrowseCategory(b));
   return ca-cb || a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});
  });
  if(category==="All"&&!query&&sort==="featured")matching=mixPersonalEdit(matching,audience);

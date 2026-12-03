@@ -152,3 +152,26 @@ html body .hc-site .hc-editorial-product-layout .sc-sku-list:focus-visible{
  html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main{border-radius:18px!important}
  html body .hc-site .hc-editorial-product-layout .sc-sku-list{max-height:340px!important}
 }
+
+/* Personal categories: compact wrapping chips instead of a long row of tiles. */
+html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories{
+ display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:0 0 12px;
+}
+html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-category{
+ flex:0 0 auto;min-width:0;max-width:none;min-height:36px;padding:9px 13px;
+ border-radius:999px!important;
+}
+html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories .hc-self-category-title{
+ display:flex;gap:6px;align-items:center;white-space:normal;font-size:12px;line-height:1.3;
+}
+/* Full-bleed gallery: the photo covers the complete rounded frame.
+   Keep a landscape-friendly frame so the supplier picture is not overly cropped. */
+html body .hc-site .hc-editorial-product-layout .gallery-main.hc-fit-photo,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main.hc-fit-photo{
+ aspect-ratio:6/5!important;height:auto!important;display:block!important;
+}
+html body .hc-site .hc-editorial-product-layout .gallery-main.hc-fit-photo>img,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main.hc-fit-photo>img{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;border-radius:0!important;
+}

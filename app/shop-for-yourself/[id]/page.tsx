@@ -10,7 +10,8 @@ import {isCollectedPersonalSource,findPersonalProduct,isEnrichedPersonalProduct}
 import {rankRelated} from "@/lib/related-products";
 import {personalAll} from "@/lib/catalogue-access";
 import {getPersonalShopRates} from "@/lib/personal-shop-fx";
-import {priceAmountGbp,priceIsConverted,ratesDisclosure,shopPrice} from "@/lib/shop-price";
+import {priceAmountGbp,shopPrice} from "@/lib/shop-price";
+import {personalBrowseCategory} from "@/lib/personal-browse-category";
 import {getSavedPersonalSource} from "@/lib/personal-shop-enrichment";
 import {currentCustomer} from "@/lib/customer-auth";
 import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
@@ -86,13 +87,14 @@ export default async function ShopProductPage({params,searchParams}:Params){
  const recommendationRow=(p:typeof item)=>({id:p.id,title:p.name,category:p.category,url:p.originalUrl,image:p.imageUrl,price:priceAmountGbp(p,rates),product:p});
  const related=rankRelated(recommendationRow(item),(await personalAll(audience)).map(recommendationRow),4).map(row=>row.product);
  const audienceUrl="/shop-for-yourself?audience="+audience;
+ const browseCategory=personalBrowseCategory(item);
  return <main className="hc-self hc-self-v2 hc-personal-product-page" data-audience={audience}>
    <Header/>
    <div className="hc-self-wrap hc-personal-detail-wrap">
      <nav className="hc-personal-breadcrumb" aria-label="Product breadcrumbs">
        <Link href="/">Herocon</Link><span>/</span>
        <a href={audienceUrl+"#shop-top"}>{audience==="women"?"Women’s Edit":"Men’s Edit"}</a><span>/</span>
-       <a href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#shop-top"}>{item.category}</a>
+       <a href={audienceUrl+"&category="+encodeURIComponent(browseCategory)+"#shop-top"}>{browseCategory}</a>
      </nav>
      <div className="hc-personal-experience">
        <ProductExperience
@@ -114,13 +116,9 @@ export default async function ShopProductPage({params,searchParams}:Params){
        />
      </div>
      {owner&&!displayLink&&<SourceEnrichmentButton productId={item.id} collection="personal" providerConnected={Boolean(process.env.HIOBUY_API_KEY?.trim())}/>}
-     <aside className="hc-personal-detail-reference" aria-label="Price and marketplace notes">
-       <div><strong>{priceIsConverted(item)?"Approximate GBP estimate":"Reference price in GBP"}</strong><p>{ratesDisclosure(rates)} This reference amount is not a live offer. Final prices, delivery, taxes and any agent fees may vary.</p></div>
-       <div><strong>Original marketplace only</strong><p>Direct source links open the original Weidian, Taobao or 1688 listing. Herocon cannot independently confirm supplier inventory, brand authenticity or product quality.</p></div>
-     </aside>
      {related.length>0&&<section className="hc-personal-detail-related" aria-labelledby="hc-personal-related-title">
        <div className="hc-personal-related-heading"><div><span className="hc-personal-detail-kicker">MORE TO DISCOVER</span><h2 id="hc-personal-related-title">You might also <em>love.</em></h2></div>
-         <a href={audienceUrl+"&category="+encodeURIComponent(item.category)+"#shop-top"}>Explore {item.category.toLowerCase()} <ArrowIcon direction="right"/></a>
+         <a href={audienceUrl+"&category="+encodeURIComponent(browseCategory)+"#shop-top"}>Explore {browseCategory.toLowerCase()} <ArrowIcon direction="right"/></a>
        </div>
        <div className="hc-self-grid hc-personal-grid">{related.map(p=><ShopPersonalCard product={p} rates={rates} audience={audience} key={p.id}/>)}</div>
      </section>}
