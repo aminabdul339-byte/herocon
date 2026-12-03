@@ -20,6 +20,7 @@ export default function SiteScrollMotion(){
   let main:HTMLElement|null=null;
   let pair:[HTMLElement,HTMLElement]|null=null;
   let parent:HTMLElement|null=null;
+  let heroText:HTMLElement[]=[];
   let header:HTMLElement|null=null;
   let pinTop=0,frame=0,scanFrame=0,stageHeight=0;
   let io:IntersectionObserver|undefined,ro:ResizeObserver|undefined,mo:MutationObserver|undefined;
@@ -41,7 +42,12 @@ export default function SiteScrollMotion(){
    const headerBottom=header?.getBoundingClientRect().bottom||0;
    const start=Math.min(window.innerHeight-12,pinTop+stageHeight+12);
    const distance=Math.max(75,Math.min(320,window.innerHeight*.45,start-headerBottom-16));
-   const p=clamp((start-sheet.getBoundingClientRect().top)/distance);
+   const sheetTop=sheet.getBoundingClientRect().top;
+   const p=clamp((start-sheetTop)/distance);
+   // Fade whole text blocks before the foreground sheet crosses their glyphs.
+   // Read geometry first; opacity never changes the layout or scroll position.
+   const fades=heroText.map(el=>clamp((sheetTop-el.getBoundingClientRect().bottom-8)/64));
+   heroText.forEach((el,i)=>el.style.setProperty("--hcs-text-opacity",String(fades[i]*fades[i]*(3-2*fades[i]))));
    const e=p*p*(3-2*p);
    hero.style.setProperty("--hcs-route-scale",String(1-.065*e));
    hero.style.setProperty("--hcs-route-y",(-22*e)+"px");
@@ -57,6 +63,8 @@ export default function SiteScrollMotion(){
   };
   const clearPair=()=>{
    ro?.disconnect();
+   for(const el of heroText){delete el.dataset.hcsText;el.style.removeProperty("--hcs-text-opacity")}
+   heroText=[];
    if(pair){
     const [hero,sheet]=pair;
     delete hero.dataset.hcsRouteHero;delete sheet.dataset.hcsRouteSheet;
@@ -79,6 +87,8 @@ export default function SiteScrollMotion(){
     clearPair();pair=nextPair;parent=pair[0].parentElement;
     if(parent)parent.dataset.hcsRouteStory="on";
     pair[0].dataset.hcsRouteHero="on";pair[1].dataset.hcsRouteSheet="on";
+    heroText=Array.from(pair[0].querySelectorAll<HTMLElement>("h1,h2,p")).filter(el=>!el.closest("form,button,a,nav"));
+    heroText.forEach(el=>{el.dataset.hcsText="on"});
     if(pathname.startsWith("/seller/")||pathname==="/how-it-works"){
      for(let el=pair[1].nextElementSibling;el;el=el.nextElementSibling)if(el instanceof HTMLElement)el.dataset.hcsRouteAfter="on";
     }
