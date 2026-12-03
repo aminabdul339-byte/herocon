@@ -86,7 +86,7 @@ html body .hc-site :is(.hc-founder-cta,.sg-outro) :is(h2,h2 em,p){color:var(--nr
 html body .hc-site .sc-header{background:var(--nr-gradient)!important;color:var(--nr-on-dark)!important}
 @media(min-width:1121px){
  html body .hc-site .sc-header .sc-nav-inner{min-height:66px;gap:18px;padding-inline:clamp(22px,3vw,64px)}
- html body .hc-site .sc-header .sc-desktop-links{display:flex;align-items:center;gap:2px;margin:0 auto;padding:3px;border:1px solid #e3b4c455;border-radius:999px;background:#ffffff0b;flex:0 0 auto}
+ html body .hc-site .sc-header .sc-desktop-links{display:flex;align-items:center;gap:4px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;flex:0 0 auto}
  html body .hc-site .sc-header .sc-desktop-links a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 clamp(10px,1vw,17px);border:1px solid transparent!important;border-radius:999px;background:transparent;font-size:12px;line-height:1.15;font-weight:600;white-space:nowrap;text-decoration:none;transition:background-color .18s,color .18s}
  html body .hc-site .sc-header .sc-desktop-links a:hover{background:#ffffff15;color:var(--nr-rose-hover)!important}
  html body .hc-site .sc-header .sc-desktop-links a[aria-current=page]{background:var(--nr-rose-light)!important;color:var(--nr-noir)!important;border-color:var(--nr-rose-light)!important;box-shadow:none}

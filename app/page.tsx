@@ -6,6 +6,10 @@ import {featuredPreviewIds} from "@/lib/catalogue-access-model";
 import {productId} from "@/lib/catalogue";
 import AtelierHero from "@/components/AtelierHero";
 import ProductCard from "@/components/ProductCard";
+import ShopPersonalCard from "@/components/ShopPersonalCard";
+import {personalAll} from "@/lib/catalogue-access";
+import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
+import {getPersonalShopRates} from "@/lib/personal-shop-fx";
 import {getBrowseProducts as getProducts} from "@/lib/catalogue-server";
 import {selectDiscoveryEditProducts} from "@/lib/catalogue-priority";
 import type {Metadata} from "next";
@@ -25,15 +29,23 @@ function Arrow({up=false}:{up?:boolean}){
 export default async function Home(){
   const all=await getProducts();
   const products=[...new Map([...freeBusinessEdit(all),...all.filter(p=>featuredPreviewIds.some(id=>id===productId(p)))].map(p=>[productId(p),p])).values()];
-  // Keep the existing first three cards; resolve the founder-selected dress independently of the default shoe slot.
+  // Retain the two existing business finds; replace the wig and nails with actual ZABA women’s listings.
   const defaults=selectDiscoveryEditProducts(products);
   const bookends=all.find(p=>productId(p)==="4QucBqTfsk76WbDuGGzyBA"&&p.imageUrl&&p.originalMarketplaceUrl);
   const dress=all.find(p=>productId(p)==="8t3fo9eRc1lLdPqNSasQ2w"&&p.imageUrl&&p.originalMarketplaceUrl);
-  const featured=[...defaults.slice(0,3).map((p,i)=>i===1&&bookends?bookends:p),...(dress?[dress]:defaults.slice(3,4))];
-  const editorialNames:Readonly<Record<string,string>>={
-    "4QucBqTfsk76WbDuGGzyBA":"Simple Modern Abstract Sculpture Character Bookends",
-    "8t3fo9eRc1lLdPqNSasQ2w":"Bodycon Square-Neck Dress",
-  };
+  const women=await personalAll("women");
+  const zaba=women.filter(p=>p.source==="zaba-women-20261127"&&p.category==="Clothing");
+  const preferred=["zaba-780777838096","zaba-859016463823"];
+  const selected=[...new Map([...preferred.flatMap(id=>zaba.filter(p=>p.id===id)),...zaba].map(p=>[p.id,p])).values()].slice(0,2);
+  const [personal,rates]=await Promise.all([enrichPersonalCards(selected),getPersonalShopRates()]);
+  const decor=bookends||defaults.find(p=>p.category==="Home & Decor");
+  const fashion=dress||defaults.find(p=>p.category==="Shoes");
+  const featured=[
+    ...(personal[0]?[<ShopPersonalCard key={personal[0].id} product={personal[0]} rates={rates} audience="women"/>]:[]),
+    ...(decor?[<ProductCard key={productId(decor)} product={decor} eager titleOverride={decor.doppelProductId==="4QucBqTfsk76WbDuGGzyBA"?"Simple Modern Abstract Sculpture Character Bookends":undefined}/>]:[]),
+    ...(personal[1]?[<ShopPersonalCard key={personal[1].id} product={personal[1]} rates={rates} audience="women"/>]:[]),
+    ...(fashion?[<ProductCard key={productId(fashion)} product={fashion} titleOverride={fashion.doppelProductId==="8t3fo9eRc1lLdPqNSasQ2w"?"Bodycon Square-Neck Dress":undefined}/>]:[])
+  ];
   return <main className="hm-home">
     <Header/>
     <AtelierHero products={products}/>
@@ -44,7 +56,7 @@ export default async function Home(){
         <Link className="hm-featured-view-all" href="/search">Explore all products <Arrow up/></Link>
       </div>
       {featured.length>0
-        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured.slice(0,4).map((product,i)=><ProductCard key={product.canonicalId||product.doppelProductId||i} product={product} eager={i<2} titleOverride={editorialNames[product.doppelProductId||""]}/>)}</div>
+        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured}</div>
         : <div className="hm-featured-empty"><p>Our next edit is on its way.</p><Link href="/search">Browse all products <Arrow up/></Link></div>}
     </section>
 
