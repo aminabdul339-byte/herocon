@@ -281,3 +281,30 @@ html body .hc-site .hc-personal-sort-menu a:hover,html body .hc-site .hc-persona
  html body .hc-site .hc-personal-category-secondary>a{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){html body .hc-site .hc-personal-category-primary>a{transition:none}}
+
+
+/* Cart: the item-list surface must have the same finished corners as the summary.
+   Keep content inset from the curved edges and let controls/focus rings remain visible. */
+html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines{
+ box-sizing:border-box;min-width:0;
+ border:1px solid var(--nr-border,#e3d7d8);
+ border-radius:24px;
+ padding:clamp(16px,1.8vw,24px);
+ overflow:visible;
+}
+html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines .hc-cart-head{
+ padding:0 2px 4px;
+}
+html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines .hc-cart-line:last-child{
+ margin-bottom:0;
+}
+@media(max-width:650px){
+ html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines{
+  border-radius:20px;padding:12px;
+ }
+}
+@media(max-width:380px){
+ html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines{
+  padding:9px;
+ }
+}
