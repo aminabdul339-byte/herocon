@@ -136,8 +136,8 @@ function AccountContent(){
      <h2>Opening your cart…</h2>
     </>:<>
      <div className="hc-account-tabs">
-      <button type="button" className={mode==="signup"?"active":""} onClick={()=>{setMode("signup");setPassword("");setConfirmPassword("");setNotice("");setReadyToConfirm(false);}}>Create account</button>
-      <button type="button" className={mode==="login"?"active":""} onClick={()=>{setMode("login");setPassword("");setConfirmPassword("");setNotice("");setReadyToConfirm(false);}}>Sign in</button>
+      <button type="button" className={mode==="signup"?"active":""} aria-pressed={mode==="signup"} onClick={()=>{setMode("signup");setPassword("");setConfirmPassword("");setNotice("");setReadyToConfirm(false);}}>Create account</button>
+      <button type="button" className={mode==="login"||mode==="recover"?"active":""} aria-pressed={mode==="login"||mode==="recover"} onClick={()=>{setMode("login");setPassword("");setConfirmPassword("");setNotice("");setReadyToConfirm(false);}}>Sign in</button>
      </div>
      <h2>{readyToConfirm?"Verify your email":mode==="signup"?"Create account":mode==="login"?"Sign in":"Reset password"}</h2>
      <p>{readyToConfirm?"Enter the code from your email, or open the confirmation link.":mode==="signup"?"Free to join.":mode==="login"?"Access your Herocon account.":"We’ll send reset instructions if this email has an account."}</p>
