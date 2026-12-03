@@ -10,11 +10,16 @@
  }
  .hc-site [data-hcs-route-sheet="on"]{
   position:relative;z-index:1;
-  background-color:var(--nr-chalk,#f7f3ef);
   border-radius:28px 28px 0 0;
   box-shadow:0 -14px 35px #211e2220;
  }
- .hc-site [data-hcs-route-after="on"]{position:relative;z-index:1;background-color:var(--nr-chalk,#f7f3ef)}
+ .hc-site [data-hcs-route-after="on"]{position:relative;z-index:1}
+ /* Only supply an opaque layer where the original section is transparent.
+    Keep the sourcing journey and its closing CTA in their original dark palette. */
+ .hc-site :is(.sc-catalogue-layout,.hcs-personal-results,.seller-feature)[data-hcs-route-sheet="on"],
+ .hc-site main:has(.seller-hero) .section[data-hcs-route-after="on"]{background-color:var(--nr-chalk,#f7f3ef)}
+ .hc-site .hc-sourcing-guide section[aria-labelledby="delivery-story-heading"][data-hcs-route-sheet="on"]{background:#30292f}
+ .hc-site .hc-sourcing-guide section[aria-labelledby="sourcing-questions"][data-hcs-route-after="on"]{background:var(--paper,#faf9f5)}
  .hc-site [data-hcs-route-hero="on"]:has(:focus-visible){
   z-index:3;transform:none;opacity:1;
  }
