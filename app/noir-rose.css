@@ -102,12 +102,30 @@ html body .hc-site .sc-header{background:var(--nr-gradient)!important;color:var(
  html body .hc-site .sc-header .hc-cart-nav-link{padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){html body .hc-site .sc-header .sc-desktop-links a{transition:none}}
-/* Explicit homepage wash keeps the existing hero layout and original images. */
-html body .hc-site .hm-home .hd-studio{background:var(--nr-wash)!important;color:var(--nr-noir)!important}
-html body .hc-site .hm-home .hd-studio h1{color:var(--nr-noir)!important}
-html body .hc-site .hm-home .hd-brand-dot{color:var(--nr-rose)!important}
-html body .hc-site .hm-home .hd-studio-primary{background:var(--nr-plum)!important;color:var(--nr-ivory)!important}
-html body .hc-site .hm-home .hd-studio-secondary{color:var(--nr-plum)!important;border-color:var(--nr-border)!important}
+/* Homepage only: the edge-to-edge Noir Rose Lab background.
+   Preserve the live hero grid, motion, product cards, navigation and catalogue. */
+html body .hc-site .hm-home .hd-studio{
+ --hd-ink:#f8f1eb;--hd-muted:#e3d4da;
+ background:radial-gradient(ellipse at 93% 32%,#6d485c 0,transparent 57%),linear-gradient(120deg,#211e22,#3a2d37 70%,#493443)!important;
+ color:#f8f1eb!important;width:100%!important;max-width:none!important;
+ box-sizing:border-box;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding-inline:clamp(24px,6.5vw,110px);
+}
+html body .hc-site .hm-home .hd-studio h1{color:#f8f1eb!important}
+html body .hc-site .hm-home .hd-studio-eyebrow{background:#ffffff0c;border-color:#b88d9f55;color:#f0dce4}
+html body .hc-site .hm-home .hd-studio-eyebrow>span{background:#d8a5b7;box-shadow:0 0 0 3px #d8a5b722}
+html body .hc-site .hm-home .hd-brand-dot{color:#d8a5b7!important}
+html body .hc-site .hm-home .hd-studio-description,html body .hc-site .hm-home .hd-studio-marketplaces{color:#e3d4da!important}
+html body .hc-site .hm-home .hd-studio-marketplaces b{background:#ffffff09;border-color:#ffffff28;color:#f8f1eb}
+html body .hc-site .hm-home .hd-studio-primary{background:#e3b4c4!important;color:#29252a!important;box-shadow:none}
+html body .hc-site .hm-home .hd-studio-primary:hover{background:#f0cbd7!important}
+html body .hc-site .hm-home .hd-studio-secondary{background:transparent!important;border-color:#d6b5c4!important;color:#fff8f5!important}
+html body .hc-site .hm-home .hd-studio-secondary:hover{background:#ffffff16!important}
+html body .hc-site .hm-home .hd-studio .hd-mobile-finder{color:#f8f1eb!important}
+html body .hc-site .hm-home .hd-studio .hd-float{color:#29252a!important}
+html body .hc-site .hm-home .hd-studio :where(a,button):focus-visible{outline:2px solid #e3b4c4;outline-offset:3px}
+@media(max-width:760px){html body .hc-site .hm-home .hd-studio{padding-inline:18px}}
+@media(max-width:360px){html body .hc-site .hm-home .hd-studio{padding-inline:12px}}
 
 /* Shared product details: a rounded inset card, a photo-sized clipping frame,
    and a single scrollable list containing every recorded variant. */
