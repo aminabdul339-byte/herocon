@@ -31,6 +31,9 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
  for(const x of everything){const key=personalBrowseCategory(x);categoryTotals.set(key,(categoryTotals.get(key)||0)+1);}
  const availableCategories=ORDER[audience].filter(x=>categoryTotals.has(x));
  const category=availableCategories.includes(filters.category)||filters.category==="Clothing"?filters.category:"All";
+ const clothingCategories=availableCategories.filter(x=>(PERSONAL_CLOTHING_CATEGORIES as readonly string[]).includes(x));
+ const clothingActive=category==="Clothing"||clothingCategories.includes(category);
+ const primaryCategories=["All",...(clothingCategories.length?["Clothing"]:[]),...["Bags","Shoes","Jewellery","Sunglasses","Accessories","Watches"].filter(x=>availableCategories.includes(x))];
  const query=filters.q.trim().toLowerCase();
  const source=everything;
  let matching=source.filter(x=>matchesPersonalBrowseCategory(x,category)&&(!query||(x.name+" "+x.category+" "+personalBrowseCategory(x)).toLowerCase().includes(query)));
@@ -77,17 +80,30 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
     <button type="submit">Search <span aria-hidden="true"><ArrowIcon direction="right"/></span></button>
   </form>}
   <div className="hc-personal-category-heading"><span>SHOP BY CATEGORY</span><span>{everything.length.toLocaleString("en-GB")} {audience==="women"?"women’s":"men’s"} finds</span></div>
-  <nav className="hc-self-categories hc-personal-categories" aria-label={"Browse "+genderName[audience]+" categories"}>
-    <Link className={"hc-self-category"+(category==="All"?" hc-self-category-active":"")} href={href({category:"All",page:1})} aria-current={category==="All"?"page":undefined}>
-      <span className="hc-self-category-title">All products <small>{everything.length.toLocaleString("en-GB")}</small></span>
-    </Link>
-    {availableCategories.map(cat=><Link key={cat} className={"hc-self-category"+(category===cat?" hc-self-category-active":"")} href={href({category:cat,page:1})} aria-current={category===cat?"page":undefined}>
-      <span className="hc-self-category-title">{cat} <small>{categoryTotals.get(cat)?.toLocaleString("en-GB")}</small></span>
-    </Link>)}
-  </nav>
+  <div className="hc-personal-category-navigation">
+    <nav className="hc-personal-category-primary" aria-label={"Browse "+genderName[audience]+" categories"}>
+      {primaryCategories.map(cat=>{
+        const active=cat==="Clothing"?clothingActive:category===cat;
+        return <Link key={cat} className={active?"is-active":undefined} href={href({category:cat,page:1})} aria-current={category===cat?"page":undefined} aria-label={cat==="Clothing"?"Browse clothing categories":undefined}>
+          {cat==="All"?"All products":cat}
+          {cat==="Clothing"&&<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={clothingActive?"m4 10 4-4 4 4":"m4 6 4 4 4-4"}/></svg>}
+        </Link>;
+      })}
+    </nav>
+    {clothingActive&&<nav className="hc-personal-category-secondary" aria-label="Clothing subcategories">
+      {["Clothing",...clothingCategories].map(cat=><Link key={cat} href={href({category:cat,page:1})} className={category===cat?"is-active":undefined} aria-current={category===cat?"page":undefined}>{cat==="Clothing"?"All clothing":cat}</Link>)}
+    </nav>}
+  </div>
   <div className="hc-self-results-caption hc-personal-catalogue-meta">
     <span><strong>{matching.length.toLocaleString("en-GB")} products</strong>{category!=="All"?" · "+category:""}{query?' · Search: "'+filters.q.trim()+'"':""}</span>
     {visible.length>0&&<span>{"Showing "+((page-1)*PER_PAGE+1).toLocaleString("en-GB")+"–"+Math.min((page-1)*PER_PAGE+visible.length,matching.length).toLocaleString("en-GB")}</span>}
+    <details className="hc-personal-sort" key={sort}>
+      <summary aria-label="Sort products">{sort==="name"?"Name A–Z":"Featured"}<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+      <div className="hc-personal-sort-menu">
+        <Link href={href({sort:"featured",page:1})} aria-current={sort==="featured"?"page":undefined}>Featured</Link>
+        <Link href={href({sort:"name",page:1})} aria-current={sort==="name"?"page":undefined}>Name A–Z</Link>
+      </div>
+    </details>
   </div>
   {visible.length?
     <Suspense key={JSON.stringify([audience,category,query,sort,page])} fallback={<CatalogueGridSkeleton personal/>}><PersonalGrid visible={visible} rates={rates} audience={audience}/></Suspense>:
