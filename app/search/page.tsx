@@ -3,16 +3,10 @@ import Link from "next/link";
 import {Suspense} from "react";
 import {CatalogueGridSkeleton} from "@/components/CatalogueLoading";
 import type {Product} from "@/lib/types";
-import {productSearchScore} from "@/lib/product-search";
 import {PRIMARY_CATEGORIES,resolveCategory} from "@/lib/product-taxonomy";
-import {getBrowseProducts as getProducts} from "@/lib/catalogue-server";
-import {enrichVisibleProductCards} from "@/lib/marketplace-source-enrichment";
-import {prioritizeSavedPartnerProducts,attachSavedPartnerImages} from "@/lib/catalogue-priority";
-import {prioritizeJewelleryDiscovery} from "@/lib/jewellery-discovery-order";
-import {prioritizeHairDiscovery} from "@/lib/hair-discovery-order";
-import {preserveBusinessOrder,restoreBusinessEditThumbnails} from "@/lib/business-catalogue-edit";
 export const dynamic="force-dynamic";
-import ProductCard from "@/components/ProductCard";
+import InfiniteCatalogue from "@/components/InfiniteCatalogue";
+import {businessBrowse,businessCards,BROWSE_PAGE_SIZE as PAGE_SIZE} from "@/lib/business-browse";
 import Header from "@/components/Header";
 import SourcingHub from "@/components/SourcingHub";
 import CatalogueSort from "@/components/CatalogueSort";
@@ -20,40 +14,9 @@ import {CatalogueCategoryLink,CatalogueCategoryScroll,CatalogueMobileCategory} f
 import type {Metadata} from "next";
 import "./catalogue-intro.css";
 export const metadata:Metadata={title:"Explore wholesale products",description:"Explore products with recorded original marketplace links. Search by category or keyword."};
-const PAGE_SIZE=24;
 export default async function SearchPage({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
- const [s,all]=await Promise.all([searchParams,getProducts()]);
- const query=typeof s.q==="string"?s.q.trim().slice(0,160):"",requestedCategory=(s.category||"").trim(),cat=/^(?:sets?\s*&\s*co-ords|co-ords|sets?)$/i.test(requestedCategory)?"":resolveCategory(requestedCategory)||requestedCategory,sort=["newest","price-asc","price-desc"].includes(s.sort||"")?s.sort!:"recommended";
- const collection=s.collection==="clothing"?"clothing":"";
-
- const clothingCategories=new Set(["Tops","Bottoms","Dresses","Modest Fashion","Outerwear","Underwear & Lingerie","Sleepwear & Loungewear"]);
- const clothingCount=all.filter(p=>clothingCategories.has(p.category||"")).length;
- const preview=all;
- const scored=preview.map(p=>({product:p,score:productSearchScore(p,query)})).filter(x=>x.score>0&&(!cat||x.product.category===cat)&&(!collection||clothingCategories.has(x.product.category||"")));
- if(query)scored.sort((a,b)=>b.score-a.score);
- let products=scored.map(x=>x.product);
- // Mark saved supplier details first; explicit sorting must then apply
- // across the entire catalogue rather than separately within saved groups.
- if((query||cat||collection||sort!=="recommended"))products=await prioritizeSavedPartnerProducts(products);
- if(cat==="Wigs & Hair Extensions"&&!query&&sort==="recommended")products=prioritizeHairDiscovery(products);
- if(cat==="Jewellery"&&!query&&sort==="recommended")products=prioritizeJewelleryDiscovery(products);
- const price=(p:typeof products[number])=>{
-  if(typeof p.priceGBP==="number"&&Number.isFinite(p.priceGBP))return p.priceGBP;
-  const match=(p.price||"").trim().match(/^£\s*([\d,]+(?:\.\d+)?)$/);
-  return match?Number(match[1].replace(/,/g,"")):null;
- };
-
- if(sort==="price-asc"||sort==="price-desc")products=[...products].sort((a,b)=>{
-  const left=price(a),right=price(b);
-  if(left===null)return right===null?0:1;
-  if(right===null)return -1;
-  return sort==="price-asc"?left-right:right-left;
- });
- if(sort==="newest")products=[...products].sort((a,b)=>(b.collectedAt||"").localeCompare(a.collectedAt||""));
- // Only the unfiltered Relevant view receives the curated, mixed pagination.
- // Search terms, category browsing, newest and price ordering stay unchanged.
- const isDefaultEdit=!query&&!cat&&!collection&&sort==="recommended";
- if(isDefaultEdit)products=preserveBusinessOrder(products);
+ const s=await searchParams;
+ const {all,query,cat,sort,collection,clothingCategories,clothingCount,preview,products,isDefaultEdit}=await businessBrowse(s);
  const categoryCounts=new Map<string,number>();for(const p of all){if(p.category)categoryCounts.set(p.category,(categoryCounts.get(p.category)||0)+1)}
  const categories=PRIMARY_CATEGORIES.filter(c=>(categoryCounts.has(c)||c==="Modest Fashion")&&(!collection||clothingCategories.has(c)));
  const requestedPage=Math.max(1,Number.parseInt(s.page||"1")||1),pages=Math.max(1,Math.ceil(products.length/PAGE_SIZE)),page=Math.min(requestedPage,pages);
@@ -66,13 +29,11 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Re
  <section className="sc-container sc-catalogue-layout"><aside className="sc-catalogue-sidebar"><h2>{collection?"Clothing categories":"Product categories"}</h2>{collection&&<Link href="/search"><ArrowIcon direction="left"/> Full catalogue</Link>}<CatalogueMobileCategory key={cat} category={cat} collection={collection} query={query} sort={sort} categories={categories.map(c=>({name:c,count:categoryCounts.get(c)||0}))}/><CatalogueCategoryLink active={!cat} href={link({category:null,page:null})}>{collection?"All clothing":"All categories"} <span>{(collection?clothingCount:all.length).toLocaleString()}</span></CatalogueCategoryLink>{categories.map(c=><CatalogueCategoryLink active={cat===c} key={c} href={link({category:c,page:null})}>{c} <span>{(categoryCounts.get(c)||0).toLocaleString()}</span></CatalogueCategoryLink>)}<div className="sc-sidebar-note"><strong>First time sourcing?</strong><p>Learn how to check a supplier and calculate your real costs.</p><Link href="/how-it-works">Read the guide</Link></div></aside>
  <div className="sc-results" id="catalogue-results"><CatalogueCategoryScroll category={cat}/><div className="sc-results-heading"><div><strong>{products.length.toLocaleString()} products</strong><span>{cat?" in "+cat:collection?" in Clothing":""}{query?' matching "'+query+'"':""}</span></div>{<CatalogueSort key={JSON.stringify([sort,query,cat,collection])} sort={sort} query={query} category={cat} collection={collection}/>}</div>
  {(cat||collection)&&<div className="sc-active-filters">{collection&&<><span>Clothing</span><Link href={link({collection:null,category:null,page:null})}>Clear clothing collection <ArrowIcon direction="close"/></Link></>}{cat&&<><span>{cat}</span><Link href={link({category:null,page:null})}>Clear category <ArrowIcon direction="close"/></Link></>}</div>}
- {visible.length?<><Suspense key={JSON.stringify([query,cat,collection,sort,page])} fallback={<CatalogueGridSkeleton/>}><BusinessGrid visible={visible} isDefaultEdit={isDefaultEdit}/></Suspense><nav className="sc-pagination" aria-label="Catalogue pages">{page>1&&<Link href={link({page:String(page-1)})}><ArrowIcon direction="left"/> Previous</Link>}<span>Page {page} of {pages}</span>{page<pages&&<Link href={link({page:String(page+1)})}>Next <ArrowIcon direction="right"/></Link>}</nav></>:<div className="sc-empty-state"><h2>No matching products yet.</h2><p>Try another keyword or browse the catalogue.</p><Link href="/search" className="sc-button sc-button-dark">Browse available products <ArrowIcon/></Link></div>}
+ {visible.length?<><Suspense key={JSON.stringify([query,cat,collection,sort,page])} fallback={<CatalogueGridSkeleton/>}><BusinessGrid visible={visible} isDefaultEdit={isDefaultEdit} page={page} total={products.length} filters={{q:query,category:cat,collection,sort}}/></Suspense></>:<div className="sc-empty-state"><h2>No matching products yet.</h2><p>Try another keyword or browse the catalogue.</p><Link href="/search" className="sc-button sc-button-dark">Browse available products <ArrowIcon/></Link></div>}
  </div></section></main>;
 }
 
-async function BusinessGrid({visible,isDefaultEdit}:{visible:Product[];isDefaultEdit:boolean}){
- const [partnerCards,sourceCards]=await Promise.all([attachSavedPartnerImages(visible),enrichVisibleProductCards(visible)]);
- const enriched=partnerCards.map((p,i)=>{const other=sourceCards[i];return other.hasPartnerDetails?{...p,...other,supplierTitle:other.supplierTitle||p.supplierTitle,images:[...new Set([p.imageUrl,...(other.images||[]),...(p.images||[])].filter((url):url is string=>!!url))].slice(0,12),imageUrl:p.imageUrl||other.imageUrl,sellerName:other.sellerName||p.sellerName,variantCount:other.variantCount??p.variantCount}:p;});
- const shown=isDefaultEdit?restoreBusinessEditThumbnails(enriched,visible):enriched;
- return <div className="sc-results-grid">{shown.map((p,i)=><ProductCard key={p.doppelProductId} product={{canonicalId:p.canonicalId,doppelProductId:p.doppelProductId,title:p.title,auditedTitle:p.auditedTitle,titleHints:p.titleHints,displayTitle:p.displayTitle,discoverySource:p.discoverySource,supplierTitle:p.supplierTitle,originalTitle:p.originalTitle,category:p.category,imageUrl:p.imageUrl,images:p.images,price:p.price,priceGBP:p.priceGBP,hasPartnerDetails:p.hasPartnerDetails,variantCount:p.variantCount}} eager={i<2}/>)}</div>;
+async function BusinessGrid({visible,isDefaultEdit,page,total,filters}:{visible:Product[];isDefaultEdit:boolean;page:number;total:number;filters:Record<string,string>}){
+ const initial=await businessCards(visible,isDefaultEdit);
+ return <InfiniteCatalogue kind="business" initial={initial} initialPage={page} total={total} filters={filters}/>;
 }

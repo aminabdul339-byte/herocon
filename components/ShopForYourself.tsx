@@ -1,48 +1,15 @@
-import {personalAll} from "@/lib/catalogue-access";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import Link from "next/link";
 import {Suspense} from "react";
 import {CatalogueGridSkeleton} from "@/components/CatalogueLoading";
-import ShopPersonalCard from "@/components/ShopPersonalCard";
+import InfiniteCatalogue from "@/components/InfiniteCatalogue";
+import {personalBrowse,personalCards,PER_PAGE,genderName,type Audience,type Filters} from "@/lib/personal-browse";
 import {ShopAudienceIcon} from "@/components/ShopIcons";
 import {ratesDisclosure,type ShopFxRates} from "@/lib/shop-price";
 import {type PersonalShopProduct} from "@/lib/personal-shop";
-import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
-import {mixPersonalEdit} from "@/lib/personal-shop-edit";
-import {mixWomenFeatured} from "@/lib/women-featured-mix";
-import {PERSONAL_CLOTHING_CATEGORIES,personalBrowseCategory,matchesPersonalBrowseCategory} from "@/lib/personal-browse-category";
-
-type Audience="women"|"men";
-type Filters={audience:Audience;category:string;q:string;sort:string;page:number};
-const PER_PAGE=24;
-const ORDER:Record<Audience,string[]>={
- women:[...PERSONAL_CLOTHING_CATEGORIES,"Bags","Sunglasses","Jewellery","Shoes","Accessories","Watches"],
- men:[...PERSONAL_CLOTHING_CATEGORIES,"Shoes","Sunglasses","Accessories","Bags","Watches","Jewellery"]
-};
-const genderName:Record<Audience,string>={women:"women's",men:"men's"};
-function nameCompare(a:PersonalShopProduct,b:PersonalShopProduct){return a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});}
 
 export default async function ShopForYourself({filters,rates}:{filters:Filters;rates:Promise<ShopFxRates>}){
- const {audience}=filters;const sort=filters.sort;
- const [women,men]=await Promise.all([personalAll("women"),personalAll("men")]);
- const available=(a:Audience)=>a==="women"?women:men;
- const everything=available(audience);
- const categoryTotals=new Map<string,number>();
- for(const x of everything){const key=personalBrowseCategory(x);categoryTotals.set(key,(categoryTotals.get(key)||0)+1);}
- const availableCategories=ORDER[audience].filter(x=>categoryTotals.has(x));
- const category=availableCategories.includes(filters.category)||filters.category==="Clothing"?filters.category:"All";
- const clothingCategories=availableCategories.filter(x=>(PERSONAL_CLOTHING_CATEGORIES as readonly string[]).includes(x));
- const clothingActive=category==="Clothing"||clothingCategories.includes(category);
- const primaryCategories=["All",...(clothingCategories.length?["Clothing"]:[]),...["Bags","Shoes","Jewellery","Sunglasses","Accessories","Watches"].filter(x=>availableCategories.includes(x))];
- const query=filters.q.trim().toLowerCase();
- const source=everything;
- let matching=source.filter(x=>matchesPersonalBrowseCategory(x,category)&&(!query||(x.name+" "+x.category+" "+personalBrowseCategory(x)).toLowerCase().includes(query)));
- matching.sort((a,b)=>{
-  if(sort==="name")return nameCompare(a,b);
-  const ca=ORDER[audience].indexOf(personalBrowseCategory(a)),cb=ORDER[audience].indexOf(personalBrowseCategory(b));
-  return ca-cb || a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});
- });
- if(category==="All"&&!query&&sort==="featured")matching=audience==="women"?mixWomenFeatured(matching,personalBrowseCategory):mixPersonalEdit(matching,audience);
+ const {audience,sort,available,everything,category,clothingCategories,clothingActive,primaryCategories,query,matching}=await personalBrowse(filters);
  const pageCount=Math.max(1,Math.ceil(matching.length/PER_PAGE));
  const page=Math.min(pageCount,Math.max(1,filters.page));
  const visible=matching.slice((page-1)*PER_PAGE,page*PER_PAGE);
@@ -97,7 +64,6 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
   </div>
   <div className="hc-self-results-caption hc-personal-catalogue-meta">
     <span><strong>{matching.length.toLocaleString("en-GB")} products</strong>{category!=="All"?" · "+category:""}{query?' · Search: "'+filters.q.trim()+'"':""}</span>
-    {visible.length>0&&<span>{"Showing "+((page-1)*PER_PAGE+1).toLocaleString("en-GB")+"–"+Math.min((page-1)*PER_PAGE+visible.length,matching.length).toLocaleString("en-GB")}</span>}
     <details className="hc-personal-sort" key={sort}>
       <summary aria-label="Sort products">{sort==="name"?"Name A–Z":"Featured"}<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
       <div className="hc-personal-sort-menu">
@@ -107,21 +73,16 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
     </details>
   </div>
   {visible.length?
-    <Suspense key={JSON.stringify([audience,category,query,sort,page])} fallback={<CatalogueGridSkeleton personal/>}><PersonalGrid visible={visible} rates={rates} audience={audience}/></Suspense>:
+    <Suspense key={JSON.stringify([audience,category,query,sort,page])} fallback={<CatalogueGridSkeleton personal/>}><PersonalGrid visible={visible} rates={rates} audience={audience} page={page} total={matching.length} filters={{audience,category,q:filters.q,sort}}/></Suspense>:
     <div className="hc-self-empty"><strong>No matching finds.</strong><p>Try another search or explore the full collection.</p><Link href={href({category:"All",q:"",sort:"featured",page:1})}>View all products</Link></div>}
-  {pageCount>1&&<nav className="hc-self-pagination hc-personal-pagination" aria-label="Personal shop pages">
-    {page>1?<Link href={href({page:page-1})}><ArrowIcon direction="left"/> Previous</Link>:<span className="is-disabled"><ArrowIcon direction="left"/> Previous</span>}
-    <span>Page {page} of {pageCount}</span>
-    {page<pageCount?<Link href={href({page:page+1})}>Next <ArrowIcon direction="right"/></Link>:<span className="is-disabled">Next <ArrowIcon direction="right"/></span>}
-  </nav>}
   <Suspense fallback={<p className="hc-self-table-note">* All prices shown are indicative GBP estimates.</p>}><RateNote rates={rates}/></Suspense>
   </div>
  </section>;
 }
 
-async function PersonalGrid({visible,rates,audience}:{visible:PersonalShopProduct[];rates:Promise<ShopFxRates>;audience:Audience}){
- const [shown,fx]=await Promise.all([enrichPersonalCards(visible),rates]);
- return <div className="hc-self-grid hc-personal-grid">{shown.map(p=><ShopPersonalCard key={p.id} product={p} rates={fx} audience={audience}/>)}</div>;
+async function PersonalGrid({visible,rates,audience,page,total,filters}:{visible:PersonalShopProduct[];rates:Promise<ShopFxRates>;audience:Audience;page:number;total:number;filters:Record<string,string>}){
+ const [initial,fx]=await Promise.all([personalCards(visible),rates]);
+ return <InfiniteCatalogue kind="personal" initial={initial} rates={fx} audience={audience} initialPage={page} total={total} filters={filters}/>;
 }
 async function RateNote({rates}:{rates:Promise<ShopFxRates>}){
  return <p className="hc-self-table-note">* All prices shown are GBP estimates. {ratesDisclosure(await rates)} Original listings are independently hosted. Availability, authenticity, brand permissions, delivery and fees are not guaranteed; Herocon checkout is not live.</p>;
