@@ -23,6 +23,8 @@ import SourceEnrichmentButton from "@/components/SourceEnrichmentButton";
 import {getSavedMarketplaceSource,withMarketplaceSource,toDisplaySupplierDetails} from "@/lib/marketplace-source-enrichment";
 import {englishSupplierCopy} from "@/lib/supplier-english";
 import type {Product} from "@/lib/types";
+import {croAgentOptions} from "@/lib/cro-agent-options";
+import {personalCardTitle} from "@/lib/cro-display-title";
 import {unavailableSourceHashes,isUnavailableSource} from "@/lib/catalogue-unavailable";
 import "../shop-for-yourself.css";
 import "../personal-shop-v2.css";
@@ -34,7 +36,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
  const {id}=await params;
  const item=findPersonalProduct(id);
  if(!item||!isEnrichedPersonalProduct(item))return {title:"Product not found | Herocon"};
- return {title:item.name+" | The Personal Edit | Herocon",description:"Explore "+item.name+" with its GBP reference price and original marketplace listing."};
+ const title=personalCardTitle(item.name,item.id);return {title:title+" | The Personal Edit",description:"Explore "+title+" with a supplier reference price on Herocon.",alternates:{canonical:"https://herocon.store/shop-for-yourself/"+encodeURIComponent(item.id)},...(!normalizeMarketplaceLink(item.originalUrl)?{robots:{index:false,follow:true}}:{})};
 }
 
 export default async function ShopProductPage({params,searchParams}:Params){
@@ -101,7 +103,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
          key={item.id}
          product={shownProduct}
          id={item.id}
-         title={item.name}
+         title={personalCardTitle(item.name,item.id)}
          images={gallery}
          price={price}
          gbpOnly
@@ -113,6 +115,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
          ownerDirectBuy={!displayLink&&!previewRows?.length&&isOwnerPremiumCustomer(customer)}
          displayListingUrl={displayLink||undefined}
          previewRows={previewRows}
+         agentOptions={croAgentOptions({...saved,...product,agentLinks:saved?.agentLinks})}
        />
      </div>
      {owner&&!displayLink&&<SourceEnrichmentButton productId={item.id} collection="personal" providerConnected={Boolean(process.env.HIOBUY_API_KEY?.trim())}/>}

@@ -66,7 +66,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
       </Link>)}
     </nav>
   </div>
-  {<form className="hc-personal-catalogue-search" role="search" action="/shop-for-yourself#browse-finds" method="get">
+  {<form data-cro-event="catalogue_search" className="hc-personal-catalogue-search" role="search" action="/shop-for-yourself#browse-finds" method="get">
     <input name="audience" type="hidden" value={audience}/>
     {category!=="All"&&<input name="category" type="hidden" value={category}/>}
     {sort==="name"&&<input name="sort" type="hidden" value="name"/>}
@@ -77,10 +77,10 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
   </form>}
   <div className="hc-personal-category-heading"><span>SHOP BY CATEGORY</span><span>{everything.length.toLocaleString("en-GB")} {audience==="women"?"women’s":"men’s"} finds</span></div>
   <nav className="hc-self-categories hc-personal-categories" aria-label={"Browse "+genderName[audience]+" categories"}>
-    <Link className={"hc-self-category"+(category==="All"?" hc-self-category-active":"")} href={href({category:"All",page:1})} aria-current={category==="All"?"page":undefined}>
+    <Link data-cro-event="category_select" className={"hc-self-category"+(category==="All"?" hc-self-category-active":"")} href={href({category:"All",page:1})} aria-current={category==="All"?"page":undefined}>
       <span className="hc-self-category-title">All products <small>{everything.length.toLocaleString("en-GB")}</small></span>
     </Link>
-    {availableCategories.map(cat=><Link key={cat} className={"hc-self-category"+(category===cat?" hc-self-category-active":"")} href={href({category:cat,page:1})} aria-current={category===cat?"page":undefined}>
+    {availableCategories.map(cat=><Link data-cro-event="category_select" key={cat} className={"hc-self-category"+(category===cat?" hc-self-category-active":"")} href={href({category:cat,page:1})} aria-current={category===cat?"page":undefined}>
       <span className="hc-self-category-title">{cat} <small>{categoryTotals.get(cat)?.toLocaleString("en-GB")}</small></span>
     </Link>)}
   </nav>

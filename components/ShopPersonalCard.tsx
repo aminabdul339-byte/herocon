@@ -1,5 +1,6 @@
 "use client";
 import ProductCard from "@/components/ProductCard";
+import {personalCardTitle} from "@/lib/cro-display-title";
 import type {Product} from "@/lib/types";
 import type {EnrichedPersonalProduct} from "@/lib/personal-shop-enrichment";
 import {shopPrice,priceIsConverted,type ShopFxRates} from "@/lib/shop-price";
@@ -16,7 +17,7 @@ export default function ShopPersonalCard({product,rates,audience}:{product:Enric
   original.includes("tmall.com")?"Tmall":"Marketplace";
  const record:Product={
   doppelProductId:product.id,
-  title:product.name,
+  title:product.name,originalTitle:product.originalTitle||product.name,
   category:product.category,
   imageUrl:product.imageUrl,
   images:product.savedDetails?.photos||[],
@@ -29,7 +30,7 @@ export default function ShopPersonalCard({product,rates,audience}:{product:Enric
  const note=priceIsConverted(product)?"Approximate GBP reference price":"Reference price";
  return <ProductCard
    product={record}
-   titleOverride={product.name}
+   titleOverride={personalCardTitle(product.name,product.id)}
    hrefOverride={href}
    priceOverride={shopPrice(product,rates)}
    priceNoteOverride={note}

@@ -1,5 +1,5 @@
 import "server-only";
-import {analyticsEvent,deviceClass,type AnalyticsSummary} from "./analytics-model";
+import {analyticsEvent,deviceClass,type AnalyticsSummary,type ConversionSummary} from "./analytics-model";
 function config(){
  const url=process.env.HEROCON_SUPABASE_URL,key=process.env.HEROCON_SUPABASE_PUBLISHABLE_KEY,secret=process.env.HEROCON_ANALYTICS_KEY;
  if(!url||!key||!secret)throw Error("Analytics storage is not connected");
@@ -18,6 +18,8 @@ export async function analyticsSummary(days:number):Promise<AnalyticsSummary>{
  const r=await db("rpc/herocon_analytics_summary",{method:"POST",body:JSON.stringify({p_days:days})});
  const result=await r.json() as AnalyticsSummary;
  if(typeof result.active!=="number"||!Array.isArray(result.series))throw Error("Analytics summary unavailable");
+ // Conversion RPC is additive and remains optional until its migration is applied.
+ try{const c=await db("rpc/herocon_conversion_summary",{method:"POST",body:JSON.stringify({p_days:days})});result.conversion=await c.json() as ConversionSummary;}catch{result.conversion=null;}
  return result;
 }
 export async function pruneAnalytics(){await db("herocon_analytics_events?occurred_at=lt."+encodeURIComponent(new Date(Date.now()-30*86400000).toISOString()),{method:"DELETE",headers:{Prefer:"return=minimal"}});}

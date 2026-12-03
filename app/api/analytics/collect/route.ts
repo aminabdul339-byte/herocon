@@ -13,6 +13,8 @@ export async function POST(request:Request){
   if(length>1024)return new NextResponse(null,{status:413});
   const raw=await request.text();if(raw.length>1024)return new NextResponse(null,{status:413});
   const event=analyticsEvent(JSON.parse(raw));if(!event)return new NextResponse(null,{status:400});
+  // Preview and local traffic must never contaminate production measurements.
+  if(!["herocon.store","www.herocon.store"].includes(new URL(request.url).hostname))return new NextResponse(null,{status:204,headers:{"Cache-Control":"no-store"}});
   await recordAnalytics(event,request);
   return new NextResponse(null,{status:204,headers:{"Cache-Control":"no-store"}});
  }catch{return new NextResponse(null,{status:503,headers:{"Cache-Control":"no-store"}});}

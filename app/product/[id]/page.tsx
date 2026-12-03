@@ -18,6 +18,10 @@ import {getSavedMarketplaceSource,withMarketplaceSource,toDisplaySupplierDetails
 import {savedDomesticFreight} from "@/lib/saved-domestic-freight";
 import {englishSupplierCopy} from "@/lib/supplier-english";
 import type {Product} from "@/lib/types";
+import type {Metadata} from "next";
+import {croAgentOptions} from "@/lib/cro-agent-options";
+import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;const p=(await getProducts()).find(x=>productId(x)===id||x.canonicalId===id);if(!p||!normalizeMarketplaceLink(p.originalMarketplaceUrl))return {title:"Product details",robots:{index:false,follow:true}};const title=cleanTitle(p);return {title,description:"Discover "+title+" with its supplier reference price and original marketplace listing on Herocon.",alternates:{canonical:"https://herocon.store/product/"+encodeURIComponent(productId(p))}};}
 
 const LIVE_LOOKUP=process.env.BUCKYDROP_ENABLE_PRODUCT_LOOKUP==="true"
  && process.env.BUCKYDROP_ENV==="live";
@@ -30,7 +34,7 @@ export default async function ProductPage({params}:{params:Promise<{id:string}>}
  const product={...found,originalTitle:found.originalTitle||found.title};
  const duplicateGroup=auditDuplicateCards(products.map(businessCardRow)).duplicateGroups.find(g=>g.rows.some(r=>r.id===productId(product)));
  const same=new Set(duplicateGroup?.rows.map(r=>r.id)||[productId(product)]);
- const browse=dedupeBusinessCards(products).filter(p=>!same.has(productId(p)));
+ const browse=dedupeBusinessCards(products).filter(p=>!same.has(productId(p))&&normalizeMarketplaceLink(p.originalMarketplaceUrl));
  const more=browse.filter(x=>product.sellerId&&x.sellerId===product.sellerId).slice(0,8);
  const similar=related(browse,product,8);
  const customer=await currentCustomer();
@@ -44,7 +48,8 @@ export default async function ProductPage({params}:{params:Promise<{id:string}>}
   images:imagesFor(product),
   price:productPrice(product),
   fulfillbotPilotOwner,
-  ownerDirectBuy:isOwnerPremiumCustomer(customer)
+  ownerDirectBuy:isOwnerPremiumCustomer(customer),
+  agentOptions:croAgentOptions(product)
  };
  return <main>
   <Header/>
@@ -58,7 +63,7 @@ export default async function ProductPage({params}:{params:Promise<{id:string}>}
  </main>;
 }
 
-type CatalogueProps={product:Product;id:string;title:string;images:string[];price:string;fulfillbotPilotOwner:boolean;ownerDirectBuy:boolean};
+type CatalogueProps={product:Product;id:string;title:string;images:string[];price:string;fulfillbotPilotOwner:boolean;ownerDirectBuy:boolean;agentOptions:ReturnType<typeof croAgentOptions>};
 async function EnrichedCatalogueProduct(props:CatalogueProps){
  // Fresh marketplace enrichment is a separate, provider-independent saved
  // snapshot, shared with the Personal Edit and never fetched on page render.

@@ -21,12 +21,14 @@ export default function AtelierHero({products}:{products:Product[]}){
   <div className="hd-studio-copy">
    <p className="hd-studio-eyebrow"><span aria-hidden="true"/>THE HEROCON MARKETPLACE</p>
    <h1 id="hd-studio-title">Your link<br className="hd-desktop-break"/> to China<span className="hd-brand-dot">.</span></h1>
-   <p className="hd-studio-description">Shop for yourself or source for your business. Explore original listings from Chinese marketplaces, all through Herocon.</p>
+   <p className="hd-studio-description">Discover products, find original supplier listings and explore China’s leading marketplaces — all in one place.</p>
    <div className="hd-studio-actions">
-    <Link href="/search" prefetch={true} className="hd-studio-action hd-studio-primary">Source for your business <ArrowIcon direction="right"/></Link>
-    <Link href="/shop-for-yourself" prefetch={true} className="hd-studio-action hd-studio-secondary">Shop for yourself <ArrowIcon direction="right"/></Link>
+    <Link href="/search" prefetch={true} className="hd-studio-action hd-studio-primary" data-cro-event="home_business">Source for your business <ArrowIcon direction="right"/></Link>
+    <Link href="/shop-for-yourself" prefetch={true} className="hd-studio-action hd-studio-secondary" data-cro-event="home_personal">Shop for yourself <ArrowIcon direction="right"/></Link>
    </div>
+   <p className="hc-cro-journey-hint"><strong>For businesses:</strong> explore wholesale finds and compare sources. <strong>For yourself:</strong> discover clothing, accessories and more.</p>
    <div className="hd-studio-marketplaces" aria-label="Marketplace sources"><span>Explore listings from</span><div><b>1688</b><b>Taobao</b><b>Weidian</b><b>Tmall</b></div></div>
+   <p className="hc-cro-hero-note">Browse free. Reference prices are not checkout totals; purchase on the original marketplace or through an independent agent.</p>
   </div>
   <DiscoveryMotion cards={cards}/>
  </section>;

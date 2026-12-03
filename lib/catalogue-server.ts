@@ -156,4 +156,4 @@ export const getProducts = cache(async ():Promise<Product[]>=>{
 });
 // Display deduplication does not change source records or direct product routes.
 import {dedupeBusinessCards} from "./catalogue-duplicates";
-export const getBrowseProducts=cache(async()=>dedupeBusinessCards(await getProducts()));
+export const getBrowseProducts=cache(async()=>dedupeBusinessCards((await getProducts()).filter(p=>normalizeMarketplaceLink(p.originalMarketplaceUrl))));

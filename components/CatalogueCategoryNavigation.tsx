@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition,type ReactNode} from "react";
 function CategoryPending(){const {pending}=useLinkStatus();return pending?<span className="sc-category-pending" role="status" aria-label="Loading category"/>:null;}
 export function CatalogueCategoryLink({href,active,children}:{href:string;active:boolean;children:ReactNode}){
- return <Link href={href} scroll={false} prefetch={false} aria-current={active?"page":undefined} className={active?"sc-filter-active":""}>{children}<CategoryPending/></Link>;
+ return <Link data-cro-event="category_select" href={href} scroll={false} prefetch={false} aria-current={active?"page":undefined} className={active?"sc-filter-active":""}>{children}<CategoryPending/></Link>;
 }
 export function CatalogueCategoryScroll({category}:{category:string}){
  const previous=useRef(category);
@@ -24,7 +24,7 @@ export function CatalogueMobileCategory({category,collection,query,sort,budget="
  const router=useRouter();
  const [selected,setSelected]=useState(category);
  const [pending,startTransition]=useTransition();
- return <form className="sc-category-mobile" action="/search" method="get" aria-busy={pending} onSubmit={e=>{
+ return <form data-cro-event="category_select" className="sc-category-mobile" action="/search" method="get" aria-busy={pending} onSubmit={e=>{
   e.preventDefault();
   const params=new URLSearchParams();
   if(selected)params.set("category",selected);
