@@ -3,8 +3,8 @@
    Start a Business catalogue and reduces oversized product-detail headings.
 */
 .hc-site .sc-wordmark span,
-.hc-site .sc-footer-brand span{color:#90aa92!important}
-.hm-home .ha-edit-brand span{color:#90aa92!important}
+.hc-site .sc-footer-brand span{color:#aa7b8f!important}
+.hm-home .ha-edit-brand span{color:#aa7b8f!important}
 
 /* The product title & price were too dominant relative to supplier options. */
 html body .hc-site .hc-editorial-product-layout .buy-panel h1,
@@ -45,7 +45,7 @@ html body .hc-site .hc-personal-product-page[data-audience] .hc-editorial-produc
  min-width:0;
  flex-direction:column;
  padding:9px 9px 18px;
- border:1px solid #e5eae2;
+ border:1px solid #eedfe0;
  border-radius:17px;
  box-shadow:none;
  background:var(--hc-surface);
@@ -53,7 +53,7 @@ html body .hc-site .hc-personal-product-page[data-audience] .hc-editorial-produc
 }
 .hc-site .hc-self-v2[data-audience] .hc-personal-grid>.hc-product-card:hover{
  transform:translateY(-3px);
- box-shadow:0 12px 28px #28452b12;
+ box-shadow:0 12px 28px #2f282e12;
 }
 .hc-site .hc-self-v2[data-audience] .hc-personal-grid .hc-image-wrap{
  position:relative;
@@ -78,7 +78,7 @@ html body .hc-site .hc-personal-product-page[data-audience] .hc-editorial-produc
  font-size:17px;color:var(--hc-brand-deep);
 }
 .hc-site .hc-self-v2[data-audience] .hc-personal-grid .hc-price-note{
- color:#718375;
+ color:#7b5167;
 }
 .hc-site .hc-self-v2[data-audience] .hc-personal-grid .hc-card-bottom{
  margin-top:auto;
@@ -90,16 +90,16 @@ html body .hc-site .hc-personal-product-page[data-audience] .hc-editorial-produc
 /* Women's and Men's Edit: editorial but neutral. The older pink/blue
    selectors are overridden rather than changing marketplace or URL logic. */
 html body .hc-site .hc-self-v2[data-audience]{
- --ps-accent:#4a614b!important;
- --ps-accent-hover:#233b2b!important;
- --ps-accent-soft:#e8ede5!important;
- --ps-accent-border:#cdd8ca!important;
+ --ps-accent:#4c3945!important;
+ --ps-accent-hover:#292429!important;
+ --ps-accent-soft:#f1e3e3!important;
+ --ps-accent-border:#dec3cb!important;
  --ps-em:#b93229!important;
- --ps-muted:#657568!important;
+ --ps-muted:#69465a!important;
  --ps-tile:#fffefa!important;
  --ps-panel:#f5f5f1!important;
- --ps-shadow:#233b2b12!important;
- --ps-ink:#233b2b!important;
+ --ps-shadow:#29242912!important;
+ --ps-ink:#292429!important;
  background:var(--hc-chalk)!important;
  color:var(--hc-brand-deep)!important;
 }
@@ -132,8 +132,8 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience{
  width:min(350px,100%);
  min-width:0;
  padding:5px;gap:5px;
- background:#e9eee7!important;
- border:1px solid #d4ded1!important;
+ background:#f1e5e3!important;
+ border:1px solid #e3ccd3!important;
  border-radius:999px!important;
  box-shadow:none!important;
 }
@@ -146,7 +146,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a[href*="aud
  background:transparent!important;
  border:1px solid transparent!important;
  border-radius:999px!important;
- color:#425b46!important;
+ color:#44353f!important;
  box-shadow:none!important;
  transform:none!important;
  transition:background-color .2s,color .2s;
@@ -160,14 +160,14 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a[href*="aud
  border-color:var(--hc-brand)!important;
 }
 html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a:not(.is-active):hover{
- background:#d8e4d6!important;
+ background:#e8d5da!important;
  color:var(--hc-brand-deep)!important;
 }
 html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a small{
- color:#738873!important;
+ color:#80546b!important;
 }
 html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a.is-active small{
- color:#e8f0e3!important;
+ color:#f2e6e4!important;
 }
 .hc-site .hc-personal-audience-title strong{
  font-size:11.5px;white-space:nowrap;
@@ -175,12 +175,12 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-audience>a.is-active 
 .hc-site .hc-personal-category-heading{
  display:flex;justify-content:space-between;align-items:center;gap:16px;
  padding:8px 0 12px;
- color:#667b6b;
+ color:#6f4a5f;
  font:700 10px/1.5 Arial,Helvetica,sans-serif;
  letter-spacing:.12em;
 }
 .hc-site .hc-personal-category-heading span:last-child{
- color:#8a998b;letter-spacing:0;font-weight:500;text-transform:none;
+ color:#98687f;letter-spacing:0;font-weight:500;text-transform:none;
 }
 .hc-site .hc-self-v2[data-audience] .hc-personal-categories{
  display:flex;
@@ -192,14 +192,14 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  min-height:43px;max-width:none;min-width:0;
  padding:9px 15px;
  border-radius:999px!important;
- border:1px solid #d3ddd2!important;
- color:#435946!important;
+ border:1px solid #e3cbd2!important;
+ color:#42353e!important;
  background:#fffefa!important;
  box-shadow:none!important;
 }
 html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-category:hover{
  color:var(--hc-brand-deep)!important;
- background:#e9efe5!important;
+ background:#f2e5e4!important;
  border-color:var(--hc-brand)!important;
 }
 html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-category-active,
@@ -302,7 +302,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  min-width:0;
  min-height:235px;
  padding:clamp(24px,1.9vw,34px);
- border:1px solid var(--hc-border,#d8e1d6);
+ border:1px solid var(--hc-border,#e6d2d7);
  border-radius:23px;
  background:#fffefa;
  overflow-wrap:break-word;
@@ -351,7 +351,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  column-gap:18px;
  row-gap:12px;
  align-items:start;
- border:1px solid var(--hc-border,#dce5d8);
+ border:1px solid var(--hc-border,#e9d7db);
  border-radius:19px;
  background:#fffefa;
  padding:24px;
@@ -396,7 +396,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  max-width:100%;
  padding:11px 16px;
  border-radius:12px;
- background:#254b34;
+ background:#322b31;
  color:white!important;
  text-decoration:none;
  font-size:12px;
@@ -405,10 +405,10 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  text-align:center;
  white-space:normal;
 }
-.hc-site .hc-cart-wrap .hc-cart-owner-buy-link:hover{background:#376348}
+.hc-site .hc-cart-wrap .hc-cart-owner-buy-link:hover{background:#493742}
 .hc-site .hc-cart-wrap .hc-cart-owner-buy-link:focus-visible,
 .hc-site .hc-cart-wrap .hc-cart-bulk-buy:focus-visible{
- outline:3px solid #88a98d;
+ outline:3px solid #a7778c;
  outline-offset:3px;
 }
 .hc-site .hc-cart-wrap .hc-cart-summary{
@@ -427,7 +427,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  padding:14px 18px;
  border:0;
  border-radius:14px;
- background:#254b34;
+ background:#322b31;
  color:#fff!important;
  font-size:14px;
  line-height:1.4;
@@ -438,10 +438,10 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  white-space:normal;
  overflow-wrap:anywhere;
 }
-.hc-site .hc-cart-wrap .hc-cart-bulk-buy:hover:not(:disabled){background:#376348}
+.hc-site .hc-cart-wrap .hc-cart-bulk-buy:hover:not(:disabled){background:#493742}
 .hc-site .hc-cart-wrap .hc-cart-bulk-buy:disabled{opacity:.5;cursor:not-allowed}
 .hc-site .hc-cart-wrap .hc-cart-bulk-buy svg{width:17px;height:17px;flex:none}
-.hc-site .hc-cart-wrap .hc-cart-bulk-note{font-size:11px;line-height:1.6;margin:11px 0 15px;color:#69806c}
+.hc-site .hc-cart-wrap .hc-cart-bulk-note{font-size:11px;line-height:1.6;margin:11px 0 15px;color:#754d63}
 @media(max-width:1100px) and (min-width:851px){
  .hc-site .hc-cart-wrap .hc-cart-line{grid-template-columns:27px 88px minmax(0,1fr);gap:13px;padding:20px}
  .hc-site .hc-cart-wrap .hc-cart-image{max-width:88px}
@@ -464,26 +464,26 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
 /* Compact, page-scoped shipping calculator. No oversized or duplicate hero. */
 .hc-site .hc-landed-cost-page{background:#f4f5ef;min-height:70vh}
 .hc-site .hc-landed-cost-shell{width:min(1060px,calc(100% - 48px));margin:0 auto;padding:clamp(24px,3.5vw,44px) 0 44px;box-sizing:border-box}
-.hc-site .hc-landed-cost-page .hc-shipping-estimator{box-sizing:border-box;min-width:0;padding:clamp(23px,3vw,36px);border:1px solid #d4dfd0;border-radius:24px;background:#fffefa;box-shadow:0 8px 28px #294a3508}
+.hc-site .hc-landed-cost-page .hc-shipping-estimator{box-sizing:border-box;min-width:0;padding:clamp(23px,3vw,36px);border:1px solid #e4cdd4;border-radius:24px;background:#fffefa;box-shadow:0 8px 28px #322b3108}
 .hc-site .hc-landed-cost-page .hc-shipping-heading{margin:0 0 22px;gap:0}
-.hc-site .hc-landed-cost-page .hc-shipping-heading h1{font:400 clamp(32px,3.4vw,46px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#294433;margin:0 0 9px}
-.hc-site .hc-landed-cost-page .hc-shipping-heading p{font-size:14px;line-height:1.65;color:#5d7261;margin:0;max-width:650px}
-.hc-site .hc-landed-cost-page .hc-shipping-inputs{box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;padding:20px;border:1px solid #dce6d8;border-radius:16px;background:#f2f5ee}
+.hc-site .hc-landed-cost-page .hc-shipping-heading h1{font:400 clamp(32px,3.4vw,46px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#2f282e;margin:0 0 9px}
+.hc-site .hc-landed-cost-page .hc-shipping-heading p{font-size:14px;line-height:1.65;color:#634256;margin:0;max-width:650px}
+.hc-site .hc-landed-cost-page .hc-shipping-inputs{box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;padding:20px;border:1px solid #ead8dc;border-radius:16px;background:#f7eeea}
 .hc-site .hc-landed-cost-page .hc-shipping-field{min-width:0}
-.hc-site .hc-landed-cost-page .hc-shipping-field label{font-size:12px;line-height:1.4;margin-bottom:7px;font-weight:700;color:#38543f}
-.hc-site .hc-landed-cost-page .hc-shipping-field :is(input,select){box-sizing:border-box;min-height:45px;height:45px;border:1px solid #c8d6c5;border-radius:10px;padding:10px 12px;background:#fffefa;color:#294433;font-size:14px}
+.hc-site .hc-landed-cost-page .hc-shipping-field label{font-size:12px;line-height:1.4;margin-bottom:7px;font-weight:700;color:#3a3138}
+.hc-site .hc-landed-cost-page .hc-shipping-field :is(input,select){box-sizing:border-box;min-height:45px;height:45px;border:1px solid #dcbec7;border-radius:10px;padding:10px 12px;background:#fffefa;color:#2f282e;font-size:14px}
 .hc-site .hc-landed-cost-page .hc-shipping-submit{grid-column:span 2;align-self:end;gap:9px;min-width:0;flex-wrap:wrap}
 .hc-site .hc-landed-cost-page .hc-shipping-submit>.sc-button{width:auto;min-width:0;min-height:45px;padding:11px 15px;border-radius:10px;font-size:13px;line-height:1.4;white-space:normal;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto}
 .hc-site .hc-landed-cost-page .hc-shipping-submit>.sc-button svg{width:15px;height:15px;flex:none}
 .hc-site .hc-landed-cost-page .hc-shipping-example{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;margin:0;min-height:44px;white-space:normal}
-.hc-site .hc-landed-cost-page .hc-shipping-footnote{margin:15px 0 0;font-size:12px;line-height:1.65;color:#617465}
+.hc-site .hc-landed-cost-page .hc-shipping-footnote{margin:15px 0 0;font-size:12px;line-height:1.65;color:#674458}
 .hc-site .hc-landed-cost-page .hc-shipping-route{border-radius:15px;background:#fffefa}
 .hc-site .hc-landed-cost-page .hc-route-main{padding:16px;min-width:0}
 .hc-site .hc-landed-cost-page .hc-route-identity h4{overflow-wrap:anywhere}
 .hc-site .hc-landed-cost-page .hc-route-price{min-width:0;overflow-wrap:anywhere}
 .hc-site .hc-landed-cost-page .hc-shipping-error,.hc-site .hc-landed-cost-page .hc-shipping-currency-alert{border-radius:12px}
-.hc-site .hc-landed-cost-page .hc-landed-cost-note{padding:0 7px;margin:15px 0 0;font-size:12px;color:#5d7261;line-height:1.7}
-.hc-site .hc-landed-cost-page .hc-landed-cost-note a{color:#315e40;text-decoration:underline;text-underline-offset:2px}
+.hc-site .hc-landed-cost-page .hc-landed-cost-note{padding:0 7px;margin:15px 0 0;font-size:12px;color:#634256;line-height:1.7}
+.hc-site .hc-landed-cost-page .hc-landed-cost-note a{color:#41343d;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:760px){
  .hc-site .hc-landed-cost-shell{width:calc(100% - 32px);padding:24px 0 30px}
  .hc-site .hc-landed-cost-page .hc-shipping-estimator{padding:21px;border-radius:20px}
@@ -506,7 +506,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
   align-items:center;
   gap:3px;
   padding:4px;
-  border:1px solid #c7d3c7;
+  border:1px solid #eedfe0;
   border-radius:999px;
   background:rgba(218,228,216,.52);
   margin:0 auto;
@@ -520,7 +520,7 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
   padding:0 clamp(12px,1.35vw,24px);
   border:1px solid transparent;
   border-radius:999px;
-  color:#334b39;
+  color:#342d33;
   background:transparent;
   font-size:clamp(12px,1vw,14px);
   font-weight:600;
