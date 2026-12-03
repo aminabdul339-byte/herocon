@@ -5,6 +5,7 @@ import {freeBusinessEdit} from "@/lib/business-catalogue-edit";
 import {featuredPreviewIds} from "@/lib/catalogue-access-model";
 import {productId} from "@/lib/catalogue";
 import AtelierHero from "@/components/AtelierHero";
+import HomeScrollStory from "@/components/HomeScrollStory";
 import ProductCard from "@/components/ProductCard";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
 import {personalAll} from "@/lib/catalogue-access";
@@ -48,7 +49,7 @@ export default async function Home(){
   ];
   return <main className="hm-home">
     <Header/>
-    <AtelierHero products={all}/>
+    <HomeScrollStory hero={<AtelierHero products={all}/>} >
 
     <section className="hm-featured hm-shell" aria-labelledby="hm-featured-title">
       <div className="hm-featured-heading">
@@ -66,5 +67,6 @@ export default async function Home(){
     </div>
     <HomepageMembership/>
     <p className="hm-disclaimer hm-shell">Herocon helps you discover products and original sources. Purchases are currently handled by external marketplaces or buying agents.</p>
+    </HomeScrollStory>
   </main>;
 }
