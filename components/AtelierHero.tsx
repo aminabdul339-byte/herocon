@@ -5,8 +5,8 @@ import type {Product} from "@/lib/types";
 import DiscoveryMotion from "@/components/DiscoveryMotion";
 
 const edit=[
- {id:"YjXAnN1cosMO1iGVWJw5FA",title:"Ribbed bodycon dress",marketplace:"1688"},
- {id:"HEWCWVJ5M7RL3Y-J_uV0bg",title:"Body-wave wig",marketplace:"1688"},
+ {id:"QqzffRjiMyNKs9xZlSrm9Q",title:"Halter-neck mesh maxi dress",marketplace:"Marketplace"},
+ {id:"RRLliwEt0umuU-ICAcFiPg",title:"Highlighted body-wave lace-front wig",marketplace:"Marketplace"},
  {id:"qLiCZEEhOnut6fHdkH-Bow",title:"Moissanite ring",marketplace:"Taobao"},
  {id:"j2R9wzAx7bv39GGzSRkj3Q",title:"Silent Wind Abstract Art",marketplace:"1688"}
 ] as const;
@@ -15,7 +15,7 @@ export default function AtelierHero({products}:{products:Product[]}){
  const cards=edit.flatMap((entry,index)=>{
   const p=products.find(p=>productId(p)===entry.id&&p.imageUrl&&p.originalMarketplaceUrl);
   if(!p||!p.imageUrl)return [];
-  return [{id:entry.id,title:entry.title,marketplace:entry.marketplace,image:p.imageUrl,price:productPrice(p),position:index+1}];
+  return [{id:entry.id,title:entry.title,marketplace:p.sourceMarketplace||entry.marketplace,image:p.imageUrl,price:productPrice(p),position:index+1}];
  });
  return <section className="hd-studio" aria-labelledby="hd-studio-title">
   <div className="hd-studio-copy">
