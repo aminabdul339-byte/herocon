@@ -45,3 +45,62 @@
 @media(max-width:1000px){.hc-site .hm-home .hd-studio{gap:20px;width:calc(100% - 40px);padding:32px}.hc-site .hm-home .hd-studio h1{font-size:clamp(38px,5.8vw,60px)!important}.hc-site .hm-home .hd-studio-actions{align-items:flex-start;flex-direction:column}.hc-site .hm-home .hd-scene{padding:13px;gap:9px}}
 @media(max-width:700px){.hc-site .hm-home .hd-studio{grid-template-columns:1fr;width:calc(100% - 24px);margin:12px auto 0;border-radius:25px;padding:25px 19px 20px;gap:24px}.hc-site .hm-home .hd-studio h1{font-size:clamp(38px,9.5vw,56px)!important;margin:18px 0 14px!important}.hd-desktop-break{display:none}.hc-site .hm-home .hd-studio-description{font-size:14px;margin-bottom:18px}.hc-site .hm-home .hd-studio-actions{flex-direction:row;gap:8px}.hc-site .hm-home .hd-studio-action{font-size:12px;min-height:44px;padding:11px 12px;gap:8px}.hc-site .hm-home .hd-studio-marketplaces{margin-top:18px}.hc-site .hm-home .hd-scene{border-radius:21px;max-width:440px}.hc-site .hm-home .hd-float{border-radius:14px;padding:6px}.hc-site .hm-home .hd-card-photo{border-radius:9px}.hc-site .hm-home .hd-card-meta{font-size:11px}.hd-card-price b{font-size:14px}.hc-site .hm-home .hm-featured{width:calc(100% - 28px);padding-top:32px}.hc-site .hm-home .hm-featured-view-all{padding:8px 11px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.hd-studio-action,.hd-float{transition:none!important}}
+
+/* A roomier, softly moving catalogue showcase with uncropped product photos. */
+.hc-site .hm-home .hd-studio{
+ grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+ width:min(1480px,calc(100% - 56px));
+ gap:clamp(24px,3.2vw,56px);padding:clamp(28px,3.5vw,56px);
+}
+.hc-site .hm-home .hd-scene{
+ width:100%;max-width:690px;padding:clamp(14px,1.5vw,22px);
+ gap:clamp(10px,1.2vw,17px);
+}
+.hc-site .hm-home .hd-card-photo{
+ aspect-ratio:1; background:var(--nr-ivory,#fffdfb);
+}
+.hc-site .hm-home .hd-card-photo img{
+ object-fit:contain;object-position:center;transition:transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.hc-site .hm-home .hd-float{
+ animation:hd-showcase-drift 6.4s ease-in-out infinite;
+ will-change:translate;
+ transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s;
+}
+.hc-site .hm-home .hd-float-1{animation-delay:-.9s}
+.hc-site .hm-home .hd-float-2{animation-delay:-2.8s}
+.hc-site .hm-home .hd-float-3{animation-delay:-4.2s}
+.hc-site .hm-home .hd-float-4{animation-delay:-1.8s}
+.hc-site .hm-home .hd-orbit{
+ background:radial-gradient(ellipse at 70% 20%,#e3b4c466,transparent 62%),radial-gradient(ellipse at 15% 85%,#ffffff80,transparent 58%);
+ animation:hd-showcase-glow 10s ease-in-out infinite alternate;
+}
+.hc-site .hm-home .hd-studio-copy{animation:hd-showcase-enter .7s cubic-bezier(.2,.8,.2,1) both}
+.hc-site .hm-home .hd-scene:focus-within .hd-float{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){
+ .hc-site .hm-home .hd-scene:hover .hd-float{animation-play-state:paused}
+ .hc-site .hm-home .hd-float:hover{transform:translateY(-3px) scale(1.015);z-index:2;box-shadow:0 14px 28px #49344324}
+}
+@keyframes hd-showcase-drift{0%,100%{translate:0 -2px}50%{translate:0 3px}}
+@keyframes hd-showcase-glow{from{opacity:.45;transform:scale(.98)}to{opacity:.9;transform:scale(1.025)}}
+@keyframes hd-showcase-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1000px){
+ .hc-site .hm-home .hd-studio{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);width:calc(100% - 40px);padding:28px;gap:20px}
+ .hc-site .hm-home .hd-scene{padding:13px;gap:10px}
+}
+@media(max-width:760px){
+ .hc-site .hm-home .hd-studio{grid-template-columns:minmax(0,1fr);width:calc(100% - 24px);padding:24px 18px 20px;gap:24px}
+ .hc-site .hm-home .hd-scene{max-width:580px;padding:12px;gap:10px}
+ .hc-site .hm-home .hd-float{padding:6px;border-radius:14px}
+ .hc-site .hm-home .hd-card-meta{font-size:11px}
+ .hc-site .hm-home .hd-studio-actions{flex-direction:row;flex-wrap:wrap}
+}
+@media(max-width:360px){
+ .hc-site .hm-home .hd-studio{padding-inline:12px}
+ .hc-site .hm-home .hd-scene{padding:8px;gap:7px}
+ .hc-site .hm-home .hd-card-meta{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hc-site .hm-home :is(.hd-float,.hd-orbit,.hd-studio-copy){animation:none!important;translate:none!important;will-change:auto}
+ .hc-site .hm-home :is(.hd-float,.hd-card-photo img){transition:none!important;transform:none!important}
+}

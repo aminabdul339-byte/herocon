@@ -49,7 +49,7 @@ html body .hc-site :is(.sc-page-hero,.hc-center-hero,.hc-contact-intro,.hc-link-
 html body .hc-site :is(.sc-kicker,.hc-self-eyebrow,.hc-founder-eyebrow,.hc-personal-detail-kicker,.hc-link-intro-icon,.sg-hero-caption,.hc-sourcing-mode-label){color:var(--nr-link)!important}
 
 /* Replace remaining green catalogue and gender-specific accents. */
-html body .hc-site .sc-catalogue-page :is(.hc-discovery-edit,.hc-sourcing-mode,.hc-sourcing-method,.sc-searchbar,.sc-sort-select){background:var(--nr-ivory)!important;border-color:var(--nr-border)!important;color:var(--nr-noir)!important}
+html body .hc-site .sc-catalogue-page :is(.hc-discovery-edit,.hc-sourcing-mode,.hc-sourcing-method,.sc-searchbar){background:var(--nr-ivory)!important;border-color:var(--nr-border)!important;color:var(--nr-noir)!important}
 html body .hc-site .sc-catalogue-page :is(.hc-sourcing-finder,.hc-discovery-edit:hover,.hc-sourcing-method:hover){background:var(--nr-blush)!important;border-color:var(--nr-rose)!important}
 html body .hc-site .sc-catalogue-page :is(.hc-sourcing-mode h2,.hc-sourcing-method strong,.hc-discovery-edit strong){color:var(--nr-noir)!important}
 html body .hc-site .sc-catalogue-page :is(.hc-discovery-edit small,.hc-sourcing-description,.hc-sourcing-method-copy small,.hc-sourcing-mode-label,.hc-load-more p){color:var(--nr-muted)!important}
@@ -175,3 +175,9 @@ html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  object-fit:cover!important;object-position:center!important;border-radius:0!important;
 }
+
+/* Keep the sort select a single rounded control; no rectangular wrapper. */
+html body .hc-site .sc-catalogue-page .sc-sort-select{background:transparent!important;border:0!important;border-radius:999px;box-shadow:none}
+html body .hc-site .sc-catalogue-page .sc-sort-select select{background:var(--nr-ivory)!important;color:var(--nr-noir)!important;border:1px solid var(--nr-border)!important;border-radius:999px!important}
+html body .hc-site .sc-catalogue-page .sc-sort-control label{color:var(--nr-muted)!important}
+html body .hc-site .sc-catalogue-page .sc-sort-select svg{color:var(--nr-link)!important}
