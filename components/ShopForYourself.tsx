@@ -9,6 +9,7 @@ import {ratesDisclosure,type ShopFxRates} from "@/lib/shop-price";
 import {type PersonalShopProduct} from "@/lib/personal-shop";
 import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
 import {mixPersonalEdit} from "@/lib/personal-shop-edit";
+import {mixWomenFeatured} from "@/lib/women-featured-mix";
 import {PERSONAL_CLOTHING_CATEGORIES,personalBrowseCategory,matchesPersonalBrowseCategory} from "@/lib/personal-browse-category";
 
 type Audience="women"|"men";
@@ -38,7 +39,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
   const ca=ORDER[audience].indexOf(personalBrowseCategory(a)),cb=ORDER[audience].indexOf(personalBrowseCategory(b));
   return ca-cb || a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});
  });
- if(category==="All"&&!query&&sort==="featured")matching=mixPersonalEdit(matching,audience);
+ if(category==="All"&&!query&&sort==="featured")matching=audience==="women"?mixWomenFeatured(matching,personalBrowseCategory):mixPersonalEdit(matching,audience);
  const pageCount=Math.max(1,Math.ceil(matching.length/PER_PAGE));
  const page=Math.min(pageCount,Math.max(1,filters.page));
  const visible=matching.slice((page-1)*PER_PAGE,page*PER_PAGE);
