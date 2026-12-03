@@ -26,7 +26,7 @@ export default function ShopPersonalCard({product,rates,audience}:{product:Enric
   sourceMarketplace:marketplace,
   originalMarketplaceUrl:product.originalUrl
  };
- const note=priceIsConverted(product)?"Approximate GBP reference price":"Reference price";
+ const note=priceIsConverted(product)?"":"Reference price";
  return <ProductCard
    product={record}
    titleOverride={product.name}
