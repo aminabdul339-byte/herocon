@@ -117,3 +117,54 @@
 
 @media(max-width:950px) and (min-width:701px){.hc-site .hm-home .hd-scene{gap:12px 14px;padding:24px 19px 26px}.hc-site .hm-home .hd-float{padding:7px}.hd-card-price b{font-size:16px}}
 @media(max-width:380px){.hc-site .hm-home .hd-scene{gap:10px 12px;padding-inline:16px}.hc-site .hm-home .hd-float{padding:6px}.hd-card-price b{font-size:16px}}
+
+/* Homepage scroll choreography. The normal layout remains the no-JS fallback.
+   Separate translate from transform so floating cards and hover motion still work. */
+@media(prefers-reduced-motion:no-preference){
+ .hm-home[data-hc-scroll="active"] .hd-studio-copy{
+  translate:0 var(--hc-copy-drift,0px);
+ }
+ .hm-home[data-hc-scroll="active"] .hd-scene{
+  translate:0 var(--hc-hero-drift,0px);
+ }
+ .hc-site .hm-home .hm-featured{
+  position:relative;isolation:isolate;
+ }
+ .hc-site .hm-home .hm-featured::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:25px -20px 0;border-radius:32px 32px 0 0;
+  background:linear-gradient(180deg,var(--nr-ivory,#fffdfb),transparent 88%);
+  opacity:0;
+ }
+ .hc-site .hm-home[data-hc-scroll="active"] .hm-featured::before{
+  opacity:var(--hc-edit-sheet,1);
+  translate:0 var(--hc-edit-lift,0px);
+ }
+ .hm-home[data-hc-scroll="active"] .hm-featured-heading{
+  translate:0 var(--hc-edit-lift,0px);
+ }
+ .hm-home[data-hc-scroll="active"] [data-hc-reveal]{
+  transition:opacity .72s cubic-bezier(.22,1,.36,1),transform .28s ease,box-shadow .28s ease,border-color .28s ease,translate .85s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--hc-reveal-delay,0ms),0ms,0ms,0ms,var(--hc-reveal-delay,0ms);
+ }
+ .hm-home[data-hc-scroll="active"] [data-hc-reveal="waiting"]{
+  opacity:.34;
+ }
+ .hm-home[data-hc-scroll="active"] :is(.hc-product-card,.hm-featured-empty,.hm-bottom)[data-hc-reveal="waiting"]{
+  translate:0 26px;
+ }
+ .hm-home[data-hc-scroll="active"] :is(.hc-product-card,.hm-featured-empty,.hm-bottom)[data-hc-reveal="shown"]{
+  translate:0 0;
+  opacity:1;
+ }
+ .hm-home[data-hc-scroll="active"] [data-hc-reveal]:focus-within{
+  opacity:1;translate:0 0;transition-delay:0ms;
+ }
+ @media(max-width:700px){
+  .hc-site .hm-home .hm-featured::before{inset:15px -5px 0;border-radius:24px 24px 0 0}
+  .hm-home[data-hc-scroll="active"] :is(.hc-product-card,.hm-featured-empty,.hm-bottom)[data-hc-reveal="waiting"]{translate:0 15px}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html:has(.hm-home){scroll-behavior:auto}
+}
