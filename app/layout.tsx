@@ -14,6 +14,9 @@ import "./brand-refinement-2026.css";
 import "./product-refinement.css";
 import "./herocon-flow.css";
 import "./noir-rose.css";
+import "./rose-glass-preview.css";
+import {Manrope} from "next/font/google";
+const manrope=Manrope({subsets:["latin"],variable:"--hc-geometric-font",display:"swap"});
 import type {Metadata} from "next";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import {CartProvider} from "@/components/CartProvider";
@@ -24,5 +27,5 @@ export const metadata:Metadata={
   metadataBase:new URL("https://herocon.store")
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en"><body><CartProvider><div className="hc-site">{children}<Footer/></div></CartProvider><VisitorAnalytics /></body></html>;
+ return <html lang="en"><body className={manrope.variable}><CartProvider><div className="hc-site hc-rose-glass">{children}<Footer/></div></CartProvider><VisitorAnalytics /></body></html>;
 }

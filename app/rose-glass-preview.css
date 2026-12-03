@@ -1,0 +1,108 @@
+/* Rose Glass — isolated design preview, based on the live Noir Rose storefront.
+   No product, navigation, authentication, price or checkout logic changes. */
+:root{
+ --rg-font:var(--hc-geometric-font,"Avenir Next"),"Century Gothic","Segoe UI",sans-serif;
+ --rg-ink:#211e22;--rg-plum:#493443;--rg-rose:#b76f88;--rg-petal:#e9adbd;
+ --rg-peach:#e9b8ae;--rg-paper:#fbf7f4;--rg-edge:#d9bfc6;
+ --rg-glass:linear-gradient(145deg,rgba(255,253,251,.91),rgba(248,228,232,.72));
+ --rg-deep:linear-gradient(130deg,#211e22 0%,#372732 58%,#543747 100%);
+ --rg-wash:radial-gradient(ellipse at 92% 8%,#edbac8 0%,transparent 50%),radial-gradient(ellipse at 8% 93%,#e9b8ae80 0%,transparent 54%),linear-gradient(125deg,#faf3ef,#f3dfe4);
+}
+html body .hc-site.hc-rose-glass{
+ --nr-noir:var(--rg-ink);--nr-plum:var(--rg-plum);--nr-rose:var(--rg-rose);
+ --nr-rose-light:#ebbbc9;--nr-rose-hover:#f5d7df;--nr-ivory:#fffdfb;
+ --nr-chalk:var(--rg-paper);--nr-blush:#f2dfe5;--nr-border:var(--rg-edge);
+ --nr-link:#805068;--nr-muted:#665760;--nr-gradient:var(--rg-deep);--nr-wash:var(--rg-wash);
+ --hc-flow-font:var(--rg-font);--hc-body-font:var(--rg-font);--hc-display-font:var(--rg-font);
+ font-family:var(--rg-font);background:var(--rg-paper)!important;
+}
+html body .hc-site.hc-rose-glass :is(main,section,article,aside,nav,header,footer,div,p,span,a,label,button,input,select,textarea,small,strong,b,li,dt,dd,h1,h2,h3,h4,h5,h6){
+ font-family:var(--rg-font)!important;
+}
+html body .hc-site.hc-rose-glass :is(h1,h2,h3,h4) em{font-family:var(--rg-font)!important;font-style:normal!important}
+html body .hc-site.hc-rose-glass :is(h1,h2){letter-spacing:-.055em!important;font-weight:500!important}
+html body .hc-site.hc-rose-glass :is(h3,h4){letter-spacing:-.028em}
+html body .hc-site.hc-rose-glass :is(.sc-wordmark,.sc-footer-brand,.hd-scene-brand){font-weight:800!important;letter-spacing:-.09em!important}
+html body .hc-site.hc-rose-glass :is(.sc-header,.sc-footer){background:var(--rg-deep)!important}
+html body .hc-site.hc-rose-glass .sc-header .sc-desktop-links a{font-weight:600;font-size:12px}
+html body .hc-site.hc-rose-glass .sc-header .sc-desktop-links a[aria-current=page]{background:#efc3d0!important;color:#211e22!important}
+html body .hc-site.hc-rose-glass .sc-header .sc-nav-cta{background:#efc3d0!important;color:#211e22!important}
+html body .hc-site.hc-rose-glass .sc-header .sc-desktop-links{border:0!important;background:transparent!important}
+html body .hc-site.hc-rose-glass :is(.sc-catalogue-page,.hc-self,.hc-self-v2,.hc-link-page,.hc-account-page,.hc-member-page,.hc-cart-page,.hc-center-page,.hc-contact-page,.hc-legal-page,.hc-sourcing-guide,.hc-landed-cost-page,.hm-home){
+ background:radial-gradient(ellipse at 95% 2%,#edbac834 0,transparent 32%),radial-gradient(ellipse at 2% 36%,#e9b8ae22 0,transparent 36%),var(--rg-paper)!important;
+}
+html body .hc-site.hc-rose-glass :is(.sc-page-hero,.hc-center-hero,.hc-cart-hero,.hc-self-editorial,.hc-link-intro,.hc-contact-intro,.hc-member-hero,.hc-membership-hero,.hc-legal-hero){
+ background:var(--rg-wash)!important;border-color:#e3c8cf!important;border-radius:30px!important;
+}
+html body .hc-site.hc-rose-glass :is(.hc-account-card,.hc-member-purchase-card,.hc-contact-panel,.hc-link-input-panel,.hc-cart-summary,.hc-cart-lines,.hc-cart-empty,.hc-center-panel,.hc-member-price-card,.hc-membership-price,.hc-shipping-estimator,.hc-order-check-panel,.hc-order-status-panel,.hc-finder-panel,.hc-plan-grid,.buy-panel){
+ background:var(--rg-glass)!important;border:1px solid #ffffffc7!important;border-radius:26px!important;
+ box-shadow:0 14px 40px #4934430c,inset 0 1px 0 #fff8;
+}
+html body .hc-site.hc-rose-glass :is(.hc-account-card,.hc-contact-panel,.hc-link-input-panel,.hc-member-price-card,.hc-membership-price,.hc-finder-panel){backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html body .hc-site.hc-rose-glass :is(.hc-account-card,.hc-contact-panel,.hc-link-input-panel) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ border:1px solid #d9bfc6!important;background:#fffafbcc!important;border-radius:22px!important;color:var(--rg-ink)!important;
+}
+html body .hc-site.hc-rose-glass :is(.hc-account-card,.hc-contact-panel,.hc-link-input-panel) :is(input,textarea)::placeholder{color:#78636b}
+html body .hc-site.hc-rose-glass :is(.sc-button-dark,.hc-account-primary-link,.hc-account-card form>button,.hc-link-search-bar button,.hc-contact-send,.hc-buy-now-button,.hc-cart-bulk-buy,.hc-membership-price-link,.hio-primary,.hc-plan-primary){
+ background:var(--rg-deep)!important;color:#fff9f7!important;border-color:#493443!important;border-radius:999px!important;
+}
+html body .hc-site.hc-rose-glass :is(.hc-self-category,.sc-sort-select select,.hc-account-tabs,.hc-personal-audience,.hc-personal-catalogue-search,.sc-searchbar){border-radius:999px!important}
+html body .hc-site.hc-rose-glass :is(.hc-discovery-edit,.hc-sourcing-mode,.hc-sourcing-method){background:var(--rg-glass)!important;border-color:#ead6db!important;border-radius:20px!important}
+html body .hc-site.hc-rose-glass :is(.hc-product-card,.hc-refined-card,.hc-personal-grid>.hc-product-card){
+ background:linear-gradient(145deg,#fffdfbf5,#f9ebedba)!important;border:1px solid #fff!important;
+ border-radius:22px!important;box-shadow:0 5px 20px #4934430b;
+ transition:box-shadow .25s,transform .25s;
+}
+html body .hc-site.hc-rose-glass :is(.hc-image-wrap,.hc-card-photo-link){border-radius:15px!important;overflow:hidden}
+html body .hc-site.hc-rose-glass .hc-price{font-weight:650!important;font-variant-numeric:tabular-nums}
+html body .hc-site.hc-rose-glass .hc-editorial-product-layout{background:transparent!important}
+html body .hc-site.hc-rose-glass .hc-editorial-product-layout .buy-panel h1{
+ font-family:var(--rg-font)!important;font-size:clamp(22px,2.1vw,32px)!important;font-weight:500!important;letter-spacing:-.035em!important;text-transform:none!important;
+}
+html body .hc-site.hc-rose-glass .hc-editorial-product-layout .product-price{font-family:var(--rg-font)!important;font-weight:600!important}
+html body .hc-site.hc-rose-glass .hc-editorial-product-layout .sc-sku-list{background:#fffdfbd9!important}
+html body .hc-site.hc-rose-glass .hc-editorial-product-layout .sc-sku-row.active{background:#f3dfe5!important}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio{
+ --hd-font:var(--rg-font);--hd-ink:var(--rg-ink);--hd-muted:#65505c;
+ background:var(--rg-wash)!important;border:1px solid #fff!important;border-radius:38px;
+ box-shadow:0 25px 70px #49344312;
+}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio::before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:auto auto -22% -9%;
+ width:clamp(240px,40vw,600px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 34% 28%,#fce4e5 0%,#e5a5b7 38%,#b76f8870 72%,transparent 73%);
+ opacity:.52;filter:blur(3px);
+}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio h1{font-family:var(--rg-font)!important;font-weight:500!important;letter-spacing:-.075em!important;line-height:1.03!important}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio-eyebrow{background:#fffafc94;border-color:#fff}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio-action{border-radius:999px!important;font-weight:600!important}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio-primary{background:var(--rg-deep)!important}
+html body .hc-site.hc-rose-glass .hm-home .hd-studio-secondary{background:#fff9fac2!important}
+html body .hc-site.hc-rose-glass .hm-home .hd-scene{
+ background:linear-gradient(140deg,#fffdfbc2,#f7d8e45c)!important;
+ border:1px solid #fff!important;border-radius:32px;backdrop-filter:blur(24px);
+ box-shadow:0 18px 45px #49344318,inset 0 1px 0 #fff;
+}
+html body .hc-site.hc-rose-glass .hm-home .hd-float{
+ background:#fffdfbe0!important;border-color:#fff!important;border-radius:22px;
+}
+html body .hc-site.hc-rose-glass .hm-home .hd-card-meta{font-weight:550}
+html body .hc-site.hc-rose-glass .hm-home .hd-card-price b{font-weight:650}
+html body .hc-site.hc-rose-glass .hm-home .hd-card-photo{background:#fffdfb;border-radius:16px}
+html body .hc-site.hc-rose-glass .hm-home .hd-source-pill{background:var(--rg-deep)!important;color:#fff9f7!important;border-color:transparent!important;border-radius:999px}
+html body .hc-site.hc-rose-glass :is(.hc-founder-cta,.sg-outro,.hm-bottom){background:var(--rg-deep)!important;color:#fff9f7!important;border-radius:26px}
+html body .hc-site.hc-rose-glass .hm-bottom :is(p,span){color:#f9e5ec!important}
+html body .hc-site.hc-rose-glass .hm-bottom a{background:#efc3d0!important;color:#211e22!important;border-radius:999px!important}
+@media(hover:hover) and (pointer:fine){
+ html body .hc-site.hc-rose-glass :is(.hc-product-card,.hc-personal-grid>.hc-product-card):hover{box-shadow:0 12px 28px #4934431a;transform:translateY(-2px)}
+}
+@media(max-width:760px){
+ html body .hc-site.hc-rose-glass .hm-home .hd-studio{border-radius:25px}
+ html body .hc-site.hc-rose-glass .hm-home .hd-scene{border-radius:23px}
+ html body .hc-site.hc-rose-glass .hm-home .hd-float{border-radius:15px}
+ html body .hc-site.hc-rose-glass .hm-home .hd-card-photo{border-radius:11px}
+ html body .hc-site.hc-rose-glass :is(.hc-account-card,.hc-contact-panel,.hc-link-input-panel,.buy-panel){border-radius:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .hc-site.hc-rose-glass :is(.hc-product-card,.hd-float,.hd-orbit){transition:none!important;animation:none!important;transform:none!important}
+}
