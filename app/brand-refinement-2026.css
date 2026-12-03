@@ -498,3 +498,61 @@ html body .hc-site .hc-self-v2[data-audience] .hc-personal-categories>.hc-self-c
  .hc-site .hc-landed-cost-page .hc-shipping-estimator{padding:17px}
  .hc-site .hc-landed-cost-page .hc-shipping-inputs{padding:12px}
 }
+
+/* Herocon desktop navigation — a single rounded capsule with an inset active pill. */
+@media (min-width:1121px){
+ .hc-site .sc-header .sc-desktop-links{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  padding:4px;
+  border:1px solid #c7d3c7;
+  border-radius:999px;
+  background:rgba(218,228,216,.52);
+  margin:0 auto;
+  flex:0 0 auto;
+ }
+ .hc-site .sc-header .sc-desktop-links a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0 clamp(12px,1.35vw,24px);
+  border:1px solid transparent;
+  border-radius:999px;
+  color:#334b39;
+  background:transparent;
+  font-size:clamp(12px,1vw,14px);
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+  text-decoration:none;
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease;
+ }
+ .hc-site .sc-header .sc-desktop-links a:hover{
+  color:#203d2b;
+  background:rgba(255,255,255,.48);
+ }
+ .hc-site .sc-header .sc-desktop-links a[aria-current="page"]{
+  color:#203d2b;
+  background:#fbfaf6;
+  border-color:#dbe1d5;
+  box-shadow:0 2px 6px rgba(32,61,43,.10);
+  font-weight:700;
+ }
+ .hc-site .sc-header .sc-desktop-links a[aria-current="page"]::after{
+  content:none;
+  display:none;
+ }
+ .hc-site .sc-header .sc-desktop-links a:focus-visible{
+  outline:2px solid #44694d;
+  outline-offset:2px;
+ }
+}
+@media (min-width:1121px) and (max-width:1390px){
+ .hc-site .sc-header .sc-nav-inner{gap:14px}
+ .hc-site .sc-header .sc-desktop-links a{padding-inline:10px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+ .hc-site .sc-header .sc-desktop-links a{transition:none}
+}
