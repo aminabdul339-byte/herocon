@@ -70,6 +70,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
       </Link>)}
     </nav>
   </div>
+  <div className="hcs-personal-results">
   {<form className="hc-personal-catalogue-search" role="search" action="/shop-for-yourself#browse-finds" method="get">
     <input name="audience" type="hidden" value={audience}/>
     {category!=="All"&&<input name="category" type="hidden" value={category}/>}
@@ -114,6 +115,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
     {page<pageCount?<Link href={href({page:page+1})}>Next <ArrowIcon direction="right"/></Link>:<span className="is-disabled">Next <ArrowIcon direction="right"/></span>}
   </nav>}
   <Suspense fallback={<p className="hc-self-table-note">* All prices shown are indicative GBP estimates.</p>}><RateNote rates={rates}/></Suspense>
+  </div>
  </section>;
 }
 

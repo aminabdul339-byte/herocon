@@ -1,0 +1,29 @@
+/* Herocon site-wide scroll language. Activated only after hydration and
+   never on owner/admin/pilot pages. Normal flow remains the fallback. */
+@media (prefers-reduced-motion:no-preference){
+ .hc-site [data-hcs-route-story="on"]{isolation:isolate}
+ .hc-site [data-hcs-route-hero="on"]{
+  position:sticky;top:var(--hcs-route-top,72px);z-index:0;
+  transform-origin:50% 0;
+  transform:translate3d(0,var(--hcs-route-y,0px),0) scale(var(--hcs-route-scale,1));
+  opacity:var(--hcs-route-opacity,1);
+ }
+ .hc-site [data-hcs-route-sheet="on"]{
+  position:relative;z-index:1;
+  background-color:var(--nr-chalk,#f7f3ef);
+  border-radius:28px 28px 0 0;
+  box-shadow:0 -14px 35px #211e2220;
+ }
+ .hc-site [data-hcs-route-after="on"]{position:relative;z-index:1;background-color:var(--nr-chalk,#f7f3ef)}
+ .hc-site [data-hcs-route-hero="on"]:has(:focus-visible){
+  z-index:3;transform:none;opacity:1;
+ }
+ .hc-site .sc-catalogue-layout[data-hcs-route-sheet="on"]{padding-top:22px}
+ .hc-site .hcs-personal-results[data-hcs-route-sheet="on"]{padding-top:16px}
+ @media(max-width:760px){
+  .hc-site [data-hcs-route-sheet="on"]{border-radius:20px 20px 0 0}
+  .hc-site .sc-catalogue-layout[data-hcs-route-sheet="on"]{padding-top:14px}
+ }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hcs-personal-results{display:flow-root;min-width:0}
