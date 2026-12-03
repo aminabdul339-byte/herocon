@@ -26,6 +26,7 @@ export default function AtelierHero({products}:{products:Product[]}){
     <Link href="/search" prefetch={true} className="hd-studio-action hd-studio-primary">Source for your business <ArrowIcon direction="right"/></Link>
     <Link href="/shop-for-yourself" prefetch={true} className="hd-studio-action hd-studio-secondary">Shop for yourself <ArrowIcon direction="right"/></Link>
    </div>
+   <Link className="hd-mobile-finder" href="/find-product" prefetch={false}>Product Finder <ArrowIcon direction="right"/></Link>
    <div className="hd-studio-marketplaces" aria-label="Marketplace sources"><span>Explore listings from</span><div><b>1688</b><b>Taobao</b><b>Weidian</b><b>Tmall</b></div></div>
   </div>
   <DiscoveryMotion cards={cards}/>
