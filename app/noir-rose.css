@@ -108,3 +108,47 @@ html body .hc-site .hm-home .hd-studio h1{color:var(--nr-noir)!important}
 html body .hc-site .hm-home .hd-brand-dot{color:var(--nr-rose)!important}
 html body .hc-site .hm-home .hd-studio-primary{background:var(--nr-plum)!important;color:var(--nr-ivory)!important}
 html body .hc-site .hm-home .hd-studio-secondary{color:var(--nr-plum)!important;border-color:var(--nr-border)!important}
+
+/* Shared product details: a rounded inset card, a photo-sized clipping frame,
+   and a single scrollable list containing every recorded variant. */
+html body .hc-site .hc-editorial-product-layout .buy-panel,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .buy-panel{
+ box-sizing:border-box;min-width:0;padding:clamp(20px,2.1vw,34px)!important;
+ border:1px solid var(--nr-border)!important;border-radius:24px!important;
+ background:var(--nr-ivory)!important;overflow:hidden;
+}
+html body .hc-site .hc-editorial-product-layout .gallery-main,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main{
+ position:relative;box-sizing:border-box;width:100%;border-radius:24px!important;
+ overflow:hidden!important;isolation:isolate;background:var(--nr-ivory)!important;
+}
+html body .hc-site .hc-editorial-product-layout .gallery-main.hc-fit-photo,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main.hc-fit-photo{
+ display:block!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important;
+ max-height:none!important;max-width:none!important;padding:0!important;margin:0!important;
+}
+html body .hc-site .hc-editorial-product-layout .gallery-main.hc-fit-photo>img,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main.hc-fit-photo>img{
+ display:block!important;width:100%!important;height:auto!important;max-width:100%!important;
+ min-height:0!important;max-height:none!important;object-fit:contain!important;
+ margin:0!important;padding:0!important;border-radius:inherit!important;
+}
+html body .hc-site .hc-editorial-product-layout .sc-sku-list,
+html body .hc-site .hc-personal-experience .hc-editorial-product-layout .sc-sku-list{
+ box-sizing:border-box;max-height:390px!important;overflow-y:auto!important;overflow-x:hidden;
+ border-radius:16px!important;border:1px solid var(--nr-border);
+ scrollbar-width:thin;scrollbar-color:var(--nr-rose) var(--nr-blush);
+ overscroll-behavior-y:auto;min-width:0;
+}
+html body .hc-site .hc-editorial-product-layout .sc-sku-list:focus-visible{
+ outline:2px solid var(--nr-link);outline-offset:3px;
+}
+@media(max-width:700px){
+ html body .hc-site .hc-editorial-product-layout .buy-panel,
+ html body .hc-site .hc-personal-experience .hc-editorial-product-layout .buy-panel{
+  padding:17px!important;border-radius:18px!important;
+ }
+ html body .hc-site .hc-editorial-product-layout .gallery-main,
+ html body .hc-site .hc-personal-experience .hc-editorial-product-layout .gallery-main{border-radius:18px!important}
+ html body .hc-site .hc-editorial-product-layout .sc-sku-list{max-height:340px!important}
+}

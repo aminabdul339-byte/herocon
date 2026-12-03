@@ -29,14 +29,14 @@ function Arrow({up=false}:{up?:boolean}){
 export default async function Home(){
   const all=await getProducts();
   const products=[...new Map([...freeBusinessEdit(all),...all.filter(p=>featuredPreviewIds.some(id=>id===productId(p)))].map(p=>[productId(p),p])).values()];
-  // Retain the two existing business finds; replace the wig and nails with actual ZABA women’s listings.
+  // Retain the two existing business finds; feature the selected Merino cardigan and ZABA velvet set.
   const defaults=selectDiscoveryEditProducts(products);
   const bookends=all.find(p=>productId(p)==="4QucBqTfsk76WbDuGGzyBA"&&p.imageUrl&&p.originalMarketplaceUrl);
   const dress=all.find(p=>productId(p)==="8t3fo9eRc1lLdPqNSasQ2w"&&p.imageUrl&&p.originalMarketplaceUrl);
   const women=await personalAll("women");
   const zaba=women.filter(p=>p.source==="zaba-women-20261127"&&p.category==="Clothing");
-  const preferred=["zaba-780777838096","zaba-859016463823"];
-  const selected=[...new Map([...preferred.flatMap(id=>zaba.filter(p=>p.id===id)),...zaba].map(p=>[p.id,p])).values()].slice(0,2);
+  const preferred=["sg-taobao-dbd210ccb0be3d7bccaf9234","zaba-859016463823"];
+  const selected=[...new Map([...preferred.flatMap(id=>women.filter(p=>p.id===id)),...zaba].map(p=>[p.id,p])).values()].slice(0,2);
   const [personal,rates]=await Promise.all([enrichPersonalCards(selected),getPersonalShopRates()]);
   const decor=bookends||defaults.find(p=>p.category==="Home & Decor");
   const fashion=dress||defaults.find(p=>p.category==="Shoes");

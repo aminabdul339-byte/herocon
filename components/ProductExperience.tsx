@@ -31,7 +31,6 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const [image,setImage]=useState(0),[badImages,setBadImages]=useState<string[]>([]);
  const [activeSku,setActiveSku]=useState("");
  const [quantities,setQuantities]=useState<Record<string,number>>({});
- const [visibleSkuCount,setVisibleSkuCount]=useState(6);
  const galleryTouch=useRef<{x:number;y:number}|null>(null);
  const [showAllPhotos,setShowAllPhotos]=useState(false);
  const [showAllDetailPhotos,setShowAllDetailPhotos]=useState(false);
@@ -70,7 +69,6 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const hasUnknownPrice=selectedRows.some(v=>v.price==null);
  const minOrder=source?.moq!=null&&source.moq>0?source.moq:null;
  const matchingSkus=source?.variants||[];
- const visibleSkus=matchingSkus.slice(0,visibleSkuCount);
  const originalMatching=originalVariants.find(v=>(!colour||!v.colour||v.colour===colour)&&(!size||!v.size||v.size===size)&&(!style||!v.style||v.style===style)&&v.available!==false);
  const sellerImages=source?.images.length?source.images:images;
  const gallery=[...new Set([...(activePreview?.image?[activePreview.image]:[]),...(activeSku||!source?[source?sourceVariant?.image:originalMatching?.image]:[]),...images,...sellerImages,sourceVariant?.image].filter((x):x is string=>!!x))].filter(x=>!badImages.includes(x));
@@ -217,8 +215,8 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     {!previewOnly&&source&&source.variants.length===0&&<p className="hc-source-unverified" role="status">No supplier options recorded. You can still plan this item in your cart.</p>}
     {possibleOptions.length>0?<div className="sc-supplier-variant-area">
       <div className="sc-sku-heading"><strong>Choose your options</strong><span>{possibleOptions.length.toLocaleString()} {possibleOptions[0].attributes.length>1?"possible combinations":"options"}</span></div>
-      <div className="sc-sku-list">
-       {possibleOptions.slice(0,visibleSkuCount).map(v=>{
+      <div className="sc-sku-list" role="region" aria-label="Product variants — scroll to browse all options" tabIndex={0}>
+       {possibleOptions.map(v=>{
         const quantity=quantities[v.key]||0;
         const optionImage=v.image||images[0];
         return <div key={v.key} className={"sc-sku-row"+(v.key===activePreview?.key?" active":"")}>
@@ -235,7 +233,6 @@ export default function ProductExperience({product,id,title,images,price,buckydr
         </div>;
        })}
       </div>
-      {possibleOptions.length>visibleSkuCount&&<button type="button" className="sc-sku-show-more" onClick={()=>setVisibleSkuCount(n=>n+12)}>Show more options ({possibleOptions.length-visibleSkuCount} remaining) <ArrowIcon direction="down"/></button>}
     </div>:source&&source.variants.length>0?<div className="sc-supplier-variant-area">
       <div className="sc-sku-heading"><strong>Choose your options</strong><span>{source.variants.length.toLocaleString()} options</span></div>
       {source.source==="hiobuy"&&source.variantCompleteness==="missing_ids"&&
@@ -243,8 +240,8 @@ export default function ProductExperience({product,id,title,images,price,buckydr
         This marketplace did not provide a complete set of purchasable SKU identifiers.
         Only returned options are displayed; availability may need supplier confirmation.
        </p>}
-      <div className="sc-sku-list">
-       {visibleSkus.map(v=>{
+      <div className="sc-sku-list" role="region" aria-label="Product variants — scroll to browse all options" tabIndex={0}>
+       {matchingSkus.map(v=>{
         const quantity=quantities[v.skuCode]||0;
         const optionImage=v.image||source.images[0]||images[0];
         const unavailable=outOfStock||v.stock===0;
@@ -262,10 +259,6 @@ export default function ProductExperience({product,id,title,images,price,buckydr
         </div>;
        })}
       </div>
-      {matchingSkus.length>visibleSkuCount&&<button type="button" className="sc-sku-show-more"
-       onClick={()=>setVisibleSkuCount(n=>n+12)}>
-       Show more options ({matchingSkus.length-visibleSkuCount} remaining) <ArrowIcon direction="down"/>
-      </button>}
       {selectedRows.length>0&&<div className="sc-sku-summary"><div><strong>{totalUnits} selected</strong><span>{minOrder==null?"Minimum order not recorded":totalUnits<minOrder?"Seller minimum: "+minOrder+" units":"Seller minimum met"}</span></div><div><strong>{hasUnknownPrice?"Price on request":dualPrice(subtotal)}</strong><span>Product subtotal</span></div></div>}
     </div>:<>
       <Selector label="COLOUR" value={colour} items={colours} set={value=>{setColour(value);setCartMessage("");}}/>
