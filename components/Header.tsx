@@ -35,7 +35,7 @@ export default function Header(){
   const showSourcingGuide=pathname!=="/";
   const catalogueTop=(url:string)=>url==="/search"?"/search#catalogue-top":"/shop-for-yourself#shop-top";
   const isCatalogue=(url:string)=>url==="/search"||url==="/shop-for-yourself";
-  const links=[["Source for your business","/search"],["Shop for yourself","/shop-for-yourself"],...(showSourcingGuide?[["How sourcing works","/how-it-works"]]:[]),["Membership","/membership"]];
+  const links=[["Source for your business","/search"],["Shop for yourself","/shop-for-yourself"],...(showSourcingGuide?[["How sourcing works","/how-it-works"]]:[])];
   return <>
     <header className="sc-header">
       <div className="sc-nav-inner">

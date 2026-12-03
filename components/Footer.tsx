@@ -11,7 +11,7 @@ export default function Footer(){
    <div className="hc-footer-identity"><Link className="sc-footer-brand" href="/">hero<span>con.</span></Link><p>Explore Chinese marketplaces.<br/>Plan sourcing with Herocon.</p></div>
    <div className="sc-footer-links">
     <div><strong>Discover</strong><a href="/search#catalogue-top">All products</a><a href="/shop-for-yourself#shop-top">Shop for yourself</a><Link href="/search?category=Home%20%26%20Decor">Home &amp; Decor</Link></div>
-    <div><strong>Learn</strong><a href="/search#catalogue-top">Start a business</a>{showSourcingGuide&&<Link href="/how-it-works">How sourcing works</Link>}<Link href="/membership">Membership</Link><Link href="/cart">Shopping cart</Link></div>
+    <div><strong>Learn</strong><a href="/search#catalogue-top">Start a business</a>{showSourcingGuide&&<Link href="/how-it-works">How sourcing works</Link>}<Link href="/cart">Shopping cart</Link></div>
     <div className="hc-footer-support"><strong>Need help?</strong><Link href="/contact">Contact us</Link><a href={`mailto:${SUPPORT}?subject=Herocon%20support%20enquiry`}>Email our support team <span aria-hidden="true"><ArrowIcon/></span></a></div>
    </div>
   </div>
@@ -24,7 +24,7 @@ export default function Footer(){
     <Link href="/dsa">DSA Reporting</Link>
     <Link href="/imprint">Imprint</Link>
    </nav>
-   <p className="hc-footer-disclosure">Herocon displays product information obtained from submitted marketplace links and imported third-party catalogues. Listing data and images may be provided by suppliers, marketplaces and sourcing partners; we do not independently authenticate products, brand rights or supplier claims. Herocon offers an optional paid £9.99/month early-access membership. Product purchasing, warehouse fulfilment and international shipping payments are not yet available. External seller and purchasing-partner links lead to independently operated services. Trademarks and logos remain the property of their respective owners; their appearance does not imply brand endorsement or affiliation. Report intellectual-property concerns through <Link href="/ip">IP Reporting</Link> and suspected illegal content under applicable EU law through <Link href="/dsa">DSA Reporting</Link>.</p>
+   <p className="hc-footer-disclosure">Herocon displays product information obtained from submitted marketplace links and imported third-party catalogues. Listing data and images may be provided by suppliers, marketplaces and sourcing partners; we do not independently authenticate products, brand rights or supplier claims. All available account features are free. Live marketplace requests are subject to usage and provider capacity limits. Product purchasing, warehouse fulfilment and international shipping payments are not yet available. External seller and purchasing-partner links lead to independently operated services. Trademarks and logos remain the property of their respective owners; their appearance does not imply brand endorsement or affiliation. Report intellectual-property concerns through <Link href="/ip">IP Reporting</Link> and suspected illegal content under applicable EU law through <Link href="/dsa">DSA Reporting</Link>.</p>
   </div>
   <div className="sc-footer-bottom">
    <span>© {new Date().getFullYear()} Herocon. Chinese marketplace sourcing. <Link className="hc-footer-bottom-contact" href="/contact">Contact us for support</Link></span>

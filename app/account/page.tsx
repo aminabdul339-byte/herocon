@@ -4,7 +4,6 @@ import Link from "next/link";
 import {Suspense,useEffect,useMemo,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import Header from "@/components/Header";
-import AccountTrialCountdown from "@/components/AccountTrialCountdown";
 import {useCart,PENDING_CART_KEY,cartStorageKey,type CartItem} from "@/components/CartProvider";
 
 type Mode="signup"|"login"|"recover";
@@ -110,19 +109,18 @@ function AccountContent(){
   <section className="hc-account-shell">
    <div className="hc-account-intro">
     <h1>{account.status==="authenticated"?"Your account":"Welcome to Herocon"}</h1>
-    <p>{account.ownerPremium?"Your complimentary Premium access is active.":"Explore Chinese marketplaces, discover new products and plan your purchases."}</p>
-    {account.ownerPremium?<div className="hc-account-offer"><strong>Owner Premium</strong><span>Full catalogue and private testing workspace.</span></div>:account.status!=="authenticated"?<div className="hc-account-offer"><div className="hc-account-offer-top"><strong>Free membership</strong><span>£0</span></div><p>Explore the catalogue and use introductory live search credits. No card required.</p></div>:null}
-    {account.status!=="authenticated"&&<Link className="hc-account-plan-link" href="/membership">Compare membership plans <ArrowIcon direction="right"/></Link>}
+    <p>Explore Chinese marketplaces, discover new products and plan your purchases. All available account features are free.</p>
+    {account.status!=="authenticated"&&<div className="hc-account-offer"><div className="hc-account-offer-top"><strong>Free account</strong><span>£0</span></div><p>Access all available sourcing tools, including 50 new live marketplace requests per month. No card required.</p></div>}
     {pending&&<p className="hc-account-pending">You will return to your requested page after sign-in.</p>}
    </div>
    <div className="hc-account-card">
     {account.status==="authenticated"&&!next?<>
      <div className="hc-account-status-heading"><h2>My account</h2><span>Verified</span></div>
      <p className="hc-account-email-address">{account.email}</p>
-     {account.ownerPremium?<div className="hc-account-membership-state"><strong>Owner Premium</strong><p>Complimentary access. No recurring charge.</p></div>:account.trialEndsAt?<AccountTrialCountdown key={account.trialEndsAt} endsAt={account.trialEndsAt} clockOffsetMs={account.clockOffsetMs??0}/>:account.premium?<div className="hc-account-membership-state"><strong>Premium</strong><p>Full catalogue and available sourcing tools.</p></div>:<div className="hc-account-membership-state"><strong>Free membership</strong><p>Explore Premium for more access.</p></div>}
+     <div className="hc-account-membership-state"><strong>Full free access</strong><p>All available sourcing tools included. No subscription required.</p></div>
      <div className="hc-account-member-actions">
-      <Link href={account.trialEndsAt?"/membership/trial":account.premium?"/membership/activate":"/membership"}>{account.trialEndsAt?"View existing access":account.premium?"Manage membership":"Explore membership"} <ArrowIcon direction="right"/></Link>
-      {account.trialEndsAt&&<Link href="/membership/activate">Upgrade to Premium <ArrowIcon direction="right"/></Link>}
+      <Link href="/find-product">Product Finder <ArrowIcon direction="right"/></Link>
+      <Link href="/membership/activate">Previous billing and invoices <ArrowIcon direction="right"/></Link>
       {account.ownerPremium&&<Link href="/owner/analytics">Analytics dashboard <ArrowIcon direction="right"/></Link>}
       {account.ownerPremium&&<Link href="/owner/hiobuy">HioBuy fulfilment setup <ArrowIcon direction="right"/></Link>}
 
@@ -154,7 +152,6 @@ function AccountContent(){
      {mode==="login"?<button type="button" className="hc-account-text-button" onClick={()=>{setMode("recover");setNotice("");}}>Forgot your password?</button>:mode==="recover"?<button type="button" className="hc-account-text-button" onClick={()=>setMode("login")}>Back to sign in</button>:null}
      {notice&&<p role="status" className="hc-account-notice">{notice}</p>}
      {readyToConfirm&&<p className="hc-account-fine">If the email contains a link instead, open it in this browser. Check your spam folder if nothing arrives.</p>}
-     {!readyToConfirm&&<Link href="/membership" className="hc-account-email-link">Compare Free and Premium <ArrowIcon direction="right"/></Link>}
      <p className="hc-account-fine">By creating an account you agree to our <Link href="/terms-and-conditions">Terms</Link> and <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </>}
    </div>

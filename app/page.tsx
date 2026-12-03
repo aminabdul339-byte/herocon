@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Header from "@/components/Header";
-import HomepageMembership from "@/components/HomepageMembership";
 import {freeBusinessEdit} from "@/lib/business-catalogue-edit";
 import {featuredPreviewIds} from "@/lib/catalogue-access-model";
 import {productId} from "@/lib/catalogue";
@@ -65,7 +64,6 @@ export default async function Home(){
       <p>Found something elsewhere? <span>Bring the original product link to Herocon.</span></p>
       <div><Link href="/find-product">Paste a product link <Arrow up/></Link></div>
     </div>
-    <HomepageMembership/>
     <p className="hm-disclaimer hm-shell">Herocon helps you discover products and original sources. Purchases are currently handled by external marketplaces or buying agents.</p>
     </HomeScrollStory>
   </main>;
