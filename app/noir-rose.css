@@ -274,8 +274,9 @@ html body .hc-site .hc-personal-sort-menu{position:absolute;right:0;top:100%;z-i
 html body .hc-site .hc-personal-sort-menu a{display:block;padding:10px 12px;border-radius:8px;color:var(--nr-plum,#493443)!important;text-decoration:none;white-space:nowrap}
 html body .hc-site .hc-personal-sort-menu a:hover,html body .hc-site .hc-personal-sort-menu a[aria-current=page]{background:var(--nr-blush,#f0e2e2)}
 @media(max-width:760px){
- html body .hc-site .hc-personal-category-primary{gap:3px 5px}
- html body .hc-site .hc-personal-category-primary>a{padding:8px 12px;font-size:13px;min-height:42px}
+ html body .hc-site .hc-personal-category-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:4px 3px}
+ html body .hc-site .hc-personal-category-primary>a{box-sizing:border-box;min-width:0;width:100%;padding:6px 1px;font-size:clamp(10px,2.9vw,13px);min-height:44px;line-height:1.15;gap:2px;white-space:normal;text-align:center;overflow-wrap:normal}
+ html body .hc-site .hc-personal-category-primary>a svg{width:10px;height:10px;flex:0 0 10px}
  html body .hc-site .hc-personal-category-secondary{gap:2px 15px;padding:8px 3px 0}
  html body .hc-site .hc-personal-category-secondary>a{font-size:12px}
 }

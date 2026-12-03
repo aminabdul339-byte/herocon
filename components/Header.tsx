@@ -1,12 +1,26 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import {usePathname} from "next/navigation";
 import {useCart} from "@/components/CartProvider";
 function NavArrow(){return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>;}
 export default function Header(){
   const [open,setOpen]=useState(false);
   const pathname=usePathname();
+  const mobileMenuRef=useRef<HTMLElement>(null);
+  const menuToggleRef=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const dismissOutside=(event:MouseEvent)=>{
+      const target=event.target;
+      if(!(target instanceof Node)||mobileMenuRef.current?.contains(target)||menuToggleRef.current?.contains(target))return;
+      setOpen(false);
+      // A tap on the page dismisses the menu rather than activating a product underneath.
+      if(!(target instanceof Element)||!target.closest(".sc-header a")){event.preventDefault();event.stopPropagation();}
+    };
+    document.addEventListener("click",dismissOutside,true);
+    return()=>document.removeEventListener("click",dismissOutside,true);
+  },[open]);
   // Keep the mobile navigation in sync with route and viewport changes.
   useEffect(()=>{setOpen(false);},[pathname]);
   useEffect(()=>{
@@ -39,12 +53,12 @@ export default function Header(){
             <span className="hc-nav-cart-label">Cart</span><span className="hc-nav-cart-count">{count}</span>
           </Link>
           <Link className="sc-nav-cta" href="/find-product">Product Finder <NavArrow/></Link>
-          <button type="button" className="sc-mobile-toggle" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="sc-mobile-menu" onClick={()=>setOpen(!open)}>
+          <button ref={menuToggleRef} type="button" className="sc-mobile-toggle" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="sc-mobile-menu" onClick={()=>setOpen(!open)}>
             <span></span><span></span><span></span>
           </button>
         </div>
       </div>
-      {open&&<nav id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=>isCatalogue(url)?<a key={url} href={catalogueTop(url)} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></a>:<Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
+      {open&&<nav ref={mobileMenuRef} id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=>isCatalogue(url)?<a key={url} href={catalogueTop(url)} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></a>:<Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
     </header>
   </>;
 }
