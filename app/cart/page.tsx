@@ -1,5 +1,4 @@
 "use client";
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import {useEffect,useState} from "react";
 import Link from "next/link";
@@ -37,7 +36,7 @@ export default function CartPage(){
   <section className="sc-page-hero sc-container hc-cart-hero">
    <p className="sc-kicker">YOUR SHOPPING CART</p>
    <h1>Your <em>cart.</em></h1>
-   <p>{FREE_PLATFORM_ACCESS?(account.ownerPremium?"Private owner purchasing pilot. Live payment is still gated.":"Save and compare products with your free Herocon account. Public product checkout is not yet available."):account.ownerPremium?"Owner Premium active: select an item below to open your private BuckyDrop Buy Now flow without a £9.99 subscription. Live payment is still gated.":"Keep track of products you like and compare original marketplace listings. Product checkout is currently limited to the owner pilot."}</p>
+   <p>{account.ownerPremium?"Owner Premium active: select an item below to open your private BuckyDrop Buy Now flow without a £9.99 subscription. Live payment is still gated.":"Keep track of products you like and compare original marketplace listings. Product checkout is currently limited to the owner pilot."}</p>
   </section>
   <section className="sc-container hc-cart-wrap" aria-live="polite">
    {!hydrated?<p>Loading your cart…</p>:items.length===0?
@@ -71,7 +70,7 @@ export default function CartPage(){
        Buy selected items ({selectedUnits}) <ArrowIcon direction="right"/>
       </Link>:
       <button className="hc-cart-bulk-buy" type="button" disabled>Select products to buy</button>}
-     <p className="hc-cart-bulk-note">{hasHio?"Your HIOBuy products are saved in the cart. Deselect them to review BuckyDrop products separately. HIOBuy checkout is not enabled.":FREE_PLATFORM_ACCESS?"Private owner pilot only. Includes your checked items and quantities. Payment remains disabled until supplier and shipping setup is verified.":"Owner Premium only. Includes your checked items and their quantities, not the entire cart. No £9.99 membership charge. Actual payment is still disabled until supplier and shipping setup is verified."}</p>
+     <p className="hc-cart-bulk-note">{hasHio?"Your HIOBuy products are saved in the cart. Deselect them to review BuckyDrop products separately. HIOBuy checkout is not enabled.":"Owner Premium only. Includes your checked items and their quantities, not the entire cart. No £9.99 membership charge. Actual payment is still disabled until supplier and shipping setup is verified."}</p>
     </>}
     <Link className="hc-cart-shop" href="/search">Continue shopping</Link>
     </aside></div>}

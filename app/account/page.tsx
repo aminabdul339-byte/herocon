@@ -1,5 +1,4 @@
 "use client";
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import Link from "next/link";
 import {Suspense,useEffect,useMemo,useState} from "react";
@@ -50,14 +49,6 @@ function AccountContent(){
  const [working,setWorking]=useState(false),[notice,setNotice]=useState("");
  const [readyToConfirm,setReadyToConfirm]=useState(false);
  const {account}=useCart();
- const [legacyBilling,setLegacyBilling]=useState(false);
- useEffect(()=>{
-  setLegacyBilling(false);
-  if(!FREE_PLATFORM_ACCESS||account.status!=="authenticated")return;
-  let alive=true;
-  fetch("/api/account/membership",{cache:"no-store",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{if(alive)setLegacyBilling(Boolean(d?.hasBillingAccount||d?.billingLookupUnavailable));}).catch(()=>{if(alive)setLegacyBilling(true);});
-  return ()=>{alive=false;};
- },[account.status,account.id]);
  const pending=useMemo(()=>Boolean(next),[next]);
  useEffect(()=>{
   if(search.get("error")==="confirmation")setNotice("That confirmation link has expired or could not be verified. Please request another email.");
@@ -103,13 +94,13 @@ function AccountContent(){
   <Header/>
   <section className="hc-account-shell">
    <div className="hc-account-intro">
-    <p className="hc-premium-kicker">{FREE_PLATFORM_ACCESS?"YOUR HEROCON / FREE ACCOUNT":account.ownerPremium?"YOUR HEROCON / OWNER PREMIUM":"YOUR HEROCON / FREE ACCOUNT"}</p>
+    <p className="hc-premium-kicker">{account.ownerPremium?"YOUR HEROCON / OWNER PREMIUM":"YOUR HEROCON / FREE ACCOUNT"}</p>
     <h1>Your account.<br/><em>Your cart.</em></h1>
-    <p>{FREE_PLATFORM_ACCESS?<>Discover products, save your favourites and manage your cart. <strong>All currently available platform features are free with your account.</strong> No subscription or payment card is required.</>:account.ownerPremium?<>Your account has <strong>complimentary Owner Premium</strong> access. No £9.99 monthly membership is required. Live product purchasing is still in a protected trial while BuckyDrop fulfilment is verified.</>:<>Create an account to save products in your cart and explore original marketplace listings. <strong>Registration is free.</strong> Paid membership is optional while product ordering is being developed.</>}</p>
+    <p>{account.ownerPremium?<>Your account has <strong>complimentary Owner Premium</strong> access. No £9.99 monthly membership is required. Live product purchasing is still in a protected trial while BuckyDrop fulfilment is verified.</>:<>Create an account to save products in your cart and explore original marketplace listings. <strong>Registration is free.</strong> Paid membership is optional while product ordering is being developed.</>}</p>
     <div className="hc-account-perks">
      <p><strong>01 / SIGN UP</strong> Create your free account.</p>
      <p><strong>02 / YOUR CART</strong> Keep your selected products together.</p>
-     <p><strong>03 / {FREE_PLATFORM_ACCESS?"FULL ACCESS":"MEMBERSHIP"}</strong> {FREE_PLATFORM_ACCESS?"Enjoy all available platform features at no subscription cost.":account.ownerPremium?"Owner Premium included at £0/month. Buy Now is reserved for your account.":"Optional £9.99/month early access. Product orders are not yet available."}</p>
+     <p><strong>03 / MEMBERSHIP</strong> {account.ownerPremium?"Owner Premium included at £0/month. Buy Now is reserved for your account.":"Optional £9.99/month early access. Product orders are not yet available."}</p>
     </div>
     {pending&&<p className="hc-account-pending">Your selected product will be added after sign-in.</p>}
    </div>
@@ -118,10 +109,9 @@ function AccountContent(){
      <p className="hc-premium-kicker">ACCOUNT ACTIVE</p>
      <h2>Welcome back.</h2>
      <p>Signed in as <strong>{account.email}</strong>.</p>
-     {FREE_PLATFORM_ACCESS&&<p role="status">Full platform access is included with your free account.</p>}
-     {account.ownerPremium&&<><p role="status" style={{background:"#ecf4e9",color:"#215b37",padding:14,borderRadius:12,fontWeight:800}}>{FREE_PLATFORM_ACCESS?"Private owner pilot access":"Owner Premium active · Complimentary · No new subscription charge"}</p><Link className="hc-account-primary-link" href="/pilot/buckydrop">Shop with owner-only Buy Now <ArrowIcon direction="right"/></Link></>}
+     {account.ownerPremium&&<><p role="status" style={{background:"#ecf4e9",color:"#215b37",padding:14,borderRadius:12,fontWeight:800}}>Owner Premium active · Complimentary · No new subscription charge</p><Link className="hc-account-primary-link" href="/pilot/buckydrop">Shop with owner-only Buy Now <ArrowIcon direction="right"/></Link></>}
      <Link className="hc-account-primary-link" href="/cart">View your cart <ArrowIcon direction="right"/></Link>
-     {(!FREE_PLATFORM_ACCESS||legacyBilling)&&<Link href="/membership/activate">{FREE_PLATFORM_ACCESS?"Manage previous billing":"Manage membership and billing"} <ArrowIcon direction="right"/></Link>}
+     <Link href="/membership/activate">Manage membership and billing <ArrowIcon direction="right"/></Link>
      <button type="button" onClick={logout} disabled={working} className="hc-account-secondary">Log out</button>
     </>:account.status==="unavailable"?<>
      <p className="hc-premium-kicker">ACCOUNT SETUP</p>
@@ -136,7 +126,7 @@ function AccountContent(){
       <button type="button" className={mode==="login"?"active":""} onClick={()=>{setMode("login");setNotice("");}}>Sign in</button>
      </div>
      <h2>{mode==="signup"?"Create your free account":mode==="login"?"Welcome back":"Reset your password"}</h2>
-     <p>{mode==="signup"?(FREE_PLATFORM_ACCESS?"Full access is free. No subscription or card required.":"Your account is free."):mode==="login"?"Sign in to your personal cart.":"We'll send reset instructions if this email has an account."}</p>
+     <p>{mode==="signup"?"Your account is free.":mode==="login"?"Sign in to your personal cart.":"We'll send reset instructions if this email has an account."}</p>
      <form onSubmit={handleSubmit}>
       <label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} style={inputStyle}/></label>
       {mode!=="recover"&&<label>Password<input type="password" required minLength={12} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} style={inputStyle}/><small>At least 12 characters</small></label>}

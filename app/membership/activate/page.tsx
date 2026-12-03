@@ -1,5 +1,4 @@
 "use client";
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import {Suspense,useEffect,useState} from "react";
 import {useSearchParams} from "next/navigation";
@@ -8,7 +7,7 @@ import Header from "@/components/Header";
 import {useCart} from "@/components/CartProvider";
 
 type State={
- freePremiumAccess?:boolean;complimentaryOwnerPremium?:boolean;ownerBuyAccess?:boolean;paidMembershipActive?:boolean;billingLookupUnavailable?:boolean;
+ complimentaryOwnerPremium?:boolean;ownerBuyAccess?:boolean;paidMembershipActive?:boolean;billingLookupUnavailable?:boolean;
  membershipActive?:boolean;testMembershipActive?:boolean;billingReady?:boolean;
  canSubscribe?:boolean;ownerLiveTest?:boolean;mode?:"test"|"live";status?:string;renewalAt?:string|null;
  cancelAtPeriodEnd?:boolean;hasBillingAccount?:boolean;
@@ -36,7 +35,6 @@ function MembershipGate(){
  },[account.status,account.id]);
  async function launch(kind:"checkout"|"portal"){
   if(working)return;
-  if(FREE_PLATFORM_ACCESS&&kind==="checkout")return;
   if(kind==="checkout"&&!consents){setError("Please confirm the monthly billing terms before continuing.");return;}
   setWorking(true);setError("");
   try{
@@ -54,24 +52,6 @@ function MembershipGate(){
  const active=Boolean(membership.membershipActive||membership.testMembershipActive);
  const isTest=membership.mode==="test";
  const through=membership.renewalAt?new Date(membership.renewalAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):null;
- if(FREE_PLATFORM_ACCESS)return <main className="hc-account-page">
-  <Header/><section className="hc-member-purchase-shell">
-   <p className="hc-premium-kicker">YOUR HEROCON ACCOUNT</p>
-   <h1>Full access.<br/><em>Free for now.</em></h1>
-   <p>All currently available platform features are included with a free verified account. New subscriptions are paused. Public product checkout and international shipping payments are not yet available.</p>
-   <div className="hc-member-purchase-card">
-    {account.status==="checking"||loading?<p>Checking your account…</p>:account.status!=="authenticated"?
-     <Link className="hc-account-primary-link" href="/account">Create an account or sign in <ArrowIcon direction="right"/></Link>:<>
-      <p>Free platform access is active.</p>
-      {membership.paidMembershipActive&&<p>Previous paid subscriptions may still renew until cancelled. Please manage your existing billing below or contact support.</p>}
-      {membership.billingLookupUnavailable&&<p>We could not verify previous billing. Contact support if you have ever subscribed.</p>}
-      {membership.hasBillingAccount&&<button type="button" className="hc-member-billing-button" disabled={working} onClick={()=>launch("portal")}>Manage previous billing and cancellation <ArrowIcon/></button>}
-      {membership.ownerBuyAccess&&<Link className="hc-account-primary-link" href="/pilot/buckydrop">Open private owner pilot <ArrowIcon direction="right"/></Link>}
-      <Link className="hc-account-primary-link" href="/search">Explore products <ArrowIcon direction="right"/></Link>
-     </>}
-    {error&&<p role="alert">{error}</p>}
-   </div>
-  </section></main>;
  return <main className="hc-account-page">
   <Header/>
   <section className="hc-member-purchase-shell">

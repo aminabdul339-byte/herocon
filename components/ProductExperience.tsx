@@ -1,5 +1,4 @@
 "use client";
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
@@ -162,14 +161,14 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     setCartMessage("Your browser did not allow us to save your selection before sign-up. Please enable browser storage and try again.");
     return;
    }
-   const destination=buyNow?(FREE_PLATFORM_ACCESS?"/cart?checkout=1":"/membership/activate?next="+encodeURIComponent("/cart?checkout=1")):"/cart";
+   const destination=buyNow?"/membership/activate?next="+encodeURIComponent("/cart?checkout=1"):"/cart";
    router.push("/account?next="+encodeURIComponent(destination));
    setCartMessage("Create a free account or sign in to keep this selection. No membership charge is required to add products.");
    return;
   }
   addItems(rows);
   setCartMessage(rows.length===1?"Added to your cart.":"Selected options added to your cart.");
-  if(buyNow)router.push(FREE_PLATFORM_ACCESS?"/cart?checkout=1":"/membership/activate?next="+encodeURIComponent("/cart?checkout=1"));
+  if(buyNow)router.push("/membership/activate?next="+encodeURIComponent("/cart?checkout=1"));
  }
 
  return <>
@@ -239,7 +238,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
      {ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>router.push("/pilot/buckydrop?productId="+encodeURIComponent(id)+(sourceVariant?.skuCode?"&sku="+encodeURIComponent(sourceVariant.skuCode):"")+"&quantity="+(totalUnits||singleQuantity))}>Buy now · owner access</button>:
       <Link className="hc-buy-now-button" href="/cart" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View cart</Link>}
     </div>
-    {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>{FREE_PLATFORM_ACCESS?"Private owner pilot: supplier variants and pricing must be verified before payment.":"Owner Premium active: no £9.99 subscription required. Supplier variants and pricing must be verified before payment."}</p>}
+    {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>Owner Premium active: no £9.99 subscription required. Supplier variants and pricing must be verified before payment.</p>}
     {cartMessage&&<p className="hc-cart-feedback" role="status">{cartMessage} {cartMessage.includes("Added")&&<Link href="/cart">View cart <ArrowIcon direction="right"/></Link>}</p>}
     <p className="hc-checkout-note">{ownerDirectBuy?"Private purchase pilot · final supplier checks required.":"Create a free account to plan your order. Checkout is not yet available to the public."}</p>
     <div className="hc-editorial-accordions" aria-label="Sourcing information">

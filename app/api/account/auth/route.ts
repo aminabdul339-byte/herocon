@@ -1,4 +1,3 @@
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {NextResponse} from "next/server";
 import {accountOriginValid,authApi,customerAuthConfigured,CustomerAuthError,setCustomerCookies} from "@/lib/customer-auth";
 export const runtime="nodejs";
@@ -44,7 +43,7 @@ export async function POST(request:Request){
     setCustomerCookies(response,result);
     return response;
    }
-   return reply({ok:true,requiresConfirmation:true,message:FREE_PLATFORM_ACCESS?"Check your email to confirm your free Herocon account. All currently available platform features are included; no subscription is required.":"Check your email for the account confirmation link. Your account is free; you will not be asked to pay for membership to add items to your cart."});
+   return reply({ok:true,requiresConfirmation:true,message:"Check your email for the account confirmation link. Your account is free; you will not be asked to pay for membership to add items to your cart."});
   }
   const session=await authApi("/token?grant_type=password",{email,password});
   if(!session.user?.email_confirmed_at)return reply({error:"Please confirm your email address before signing in."},403);

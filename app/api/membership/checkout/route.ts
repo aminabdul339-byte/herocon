@@ -1,4 +1,3 @@
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {NextResponse} from "next/server";
 import {accountOriginValid,currentCustomer} from "@/lib/customer-auth";
 import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
@@ -8,7 +7,6 @@ export const dynamic="force-dynamic";
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 export async function POST(request:Request){
  if(!accountOriginValid(request))return reply({error:"Start checkout on Herocon."},403);
- if(FREE_PLATFORM_ACCESS)return reply({error:"Herocon access is currently free. New paid subscriptions are paused."},409);
  if(!(request.headers.get("content-type")||"").startsWith("application/json"))
   return reply({error:"Billing confirmation required."},415);
  let data:Record<string,unknown>;

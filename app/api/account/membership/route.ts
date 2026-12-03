@@ -1,4 +1,3 @@
-import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {NextResponse} from "next/server";
 import {currentCustomer} from "@/lib/customer-auth";
 import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
@@ -9,15 +8,6 @@ const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"
 export async function GET(){
  const user=await currentCustomer();
  if(!user)return reply({authenticated:false,membershipActive:false},401);
- if(FREE_PLATFORM_ACCESS){
-  const owner=isOwnerPremiumCustomer(user);
-  const free={authenticated:true,membershipActive:true,freePremiumAccess:true,complimentaryOwnerPremium:owner,ownerBuyAccess:owner,billingReady:false,canSubscribe:false,priceGBP:"0.00",interval:"none",status:"free_access"};
-  try{
-   const mode=await managementMode(user);
-   const existing=mode?await getMembershipStatus(user,mode):null;
-   return reply({...free,mode,renewalAt:existing?.renewalAt||null,cancelAtPeriodEnd:existing?.cancelAtPeriodEnd||false,hasBillingAccount:Boolean(existing?.subscriptionId),paidMembershipActive:mode==="live"&&Boolean(existing?.active)});
-  }catch{return reply({...free,mode:null,hasBillingAccount:false,billingLookupUnavailable:true});}
- }
  if(isOwnerPremiumCustomer(user)){
   // The complimentary entitlement never creates Stripe billing, but preserve
   // access to the cancellation portal if this owner paid for a subscription earlier.
