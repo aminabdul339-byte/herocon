@@ -22,7 +22,8 @@ import Footer from "@/components/Footer";
 export const metadata:Metadata={
   title:{default:"Herocon — Your link to China",template:"%s | Herocon"},
   description:"Discover wholesale products from Chinese marketplaces, learn how sourcing works and plan your first import with Herocon.",
-  metadataBase:new URL("https://herocon.store")
+  metadataBase:new URL("https://herocon.store"),
+  ...(process.env.VERCEL_ENV==="preview"?{robots:{index:false,follow:false}}:{})
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <html lang="en"><body><CartProvider><div className="hc-site">{children}<Footer/></div></CartProvider><VisitorAnalytics /></body></html>;

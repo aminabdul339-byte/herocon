@@ -11,14 +11,12 @@ test("public browsing routes have no membership gates or blurred preview compone
  const catalogue=fs.readFileSync("lib/catalogue-access.ts","utf8");assert.match(catalogue,/accessibleBusinessProducts=cache\(async\(\)=>getProducts\(\)\)/);
 });
 
-test("public buy now routes guests to signup and every signed-in customer to their existing cart",()=>{
- const {productBuyNowDestination}=require("../lib/product-buy-now.ts");
- assert.equal(productBuyNowDestination("guest"),"/account?mode=signup&next=%2Fcart");
- assert.equal(productBuyNowDestination("checking"),"/account?mode=signup&next=%2Fcart");
- assert.equal(productBuyNowDestination("authenticated"),"/cart");
- const fs=require("node:fs"),experience=fs.readFileSync("components/ProductExperience.tsx","utf8");
- assert.match(experience,/<ProductBuyNowLink className="hc-buy-now-button"/);
- assert.match(experience,/<div className="mobile-buy"[^\n]*<ProductBuyNowLink arrow/);
- assert.match(experience,/ownerDirectBuy\?<button/);
- const live=fs.readFileSync("components/HiobuyDiscovery.tsx","utf8");assert.match(live,/<ProductBuyNowLink className="hio-secondary"/);
+test("public product purchasing goes to the original marketplace; owner test checkout remains gated",()=>{
+ const fs=require("node:fs"),experience=fs.readFileSync("components/ProductExperience.tsx","utf8"),source=fs.readFileSync("components/SourceActions.tsx","utf8");
+ assert.match(experience,/<SourceActions listing=\{marketplace\}/);
+ assert.doesNotMatch(experience,/<ProductBuyNowLink/);
+ assert.match(experience,/<div className="mobile-buy"[^\n]*data-cro-event="marketplace_click"/);
+ assert.match(experience,/ownerDirectBuy&&!browseOnly&&marketplace&&<button/);
+ assert.match(source,/href=\{listing\} target="_blank" rel="noopener noreferrer"/);
+ const live=fs.readFileSync("components/HiobuyDiscovery.tsx","utf8");assert.match(live,/<SourceActions listing=\{detailMarketplace\}/);
 });

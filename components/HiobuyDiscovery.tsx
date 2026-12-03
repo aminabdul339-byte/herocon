@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import type {FormEvent} from "react";
 import Link from "next/link";
-import ProductBuyNowLink from "@/components/ProductBuyNowLink";
+import SourceActions from "@/components/SourceActions";
+import {normalizeMarketplaceLink} from "@/lib/marketplace-links";
 import {useCart} from "@/components/CartProvider";
 import ProductFinderPanel from "@/components/ProductFinderPanel";
 type Variant={id:string;name:string;price:number|null;stock:number|null;image:string};
@@ -19,6 +20,7 @@ export default function HiobuyDiscovery({initialUrl,initialId="",initialChannel=
  const [quantity,setQuantity]=useState(1),[cartMessage,setCartMessage]=useState(""),[savedSearches,setSavedSearches]=useState<SavedSearch[]>([]),[cacheMessage,setCacheMessage]=useState("");
  async function loadHistory(){try{const r=await fetch("/api/hiobuy/discovery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"history"}),cache:"no-store"});const data:Result=await r.json();if(r.ok&&data.history)setSavedSearches(data.history);}catch{}}
  const [mode,setMode]=useState<Mode>(initialMode),[url,setUrl]=useState(initialUrl),[keyword,setKeyword]=useState(""),[image,setImage]=useState(""),[fileName,setFileName]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[items,setItems]=useState<Item[]|null>(null),[detail,setDetail]=useState<Item|null>(null),[fx,setFx]=useState<Rate|null>(null),[page,setPage]=useState(1),[total,setTotal]=useState<number|null>(null),[activePhoto,setActivePhoto]=useState(0),[variant,setVariant]=useState<Variant|null>(null);
+ const detailMarketplace=normalizeMarketplaceLink(detail?.url);
  const [balance,setBalance]=useState<{tier:string;limit:number;remaining:number;methods?:Record<"link"|"image"|"keyword",{limit:number;remaining:number}>}|null>(null);
  async function loadBalance(){try{const r=await fetch("/api/hiobuy/discovery",{cache:"no-store"});const d=await r.json();if(r.ok&&typeof d.remaining==="number")setBalance(d);}catch{}}
  const last=useRef<Record<string,unknown>|null>(null),abort=useRef<AbortController|null>(null);
@@ -75,10 +77,10 @@ export default function HiobuyDiscovery({initialUrl,initialId="",initialChannel=
  <div className="hio-detail-info"><p className="sc-kicker">{market(detail.channel)} · Product details</p><h2>{detail.title}</h2><p className="hio-price">{money(variant?variant.price??detail.price:detail.price,fx)}</p>{detail.seller&&<p>Seller: {detail.seller}</p>}{detail.minimum!==null&&<p>Minimum order: {detail.minimum}</p>}
  {detail.variants.length>0&&<label className="hio-variant">Available options<select value={variant?.id??""} onChange={e=>{const v=detail.variants.find(v=>v.id===e.target.value)||null;setVariant(v);setCartMessage("");setQuantity(min);if(v?.image){const i=detail.images.indexOf(v.image);if(i>=0)setActivePhoto(i);}}}><option value="">Choose a variant</option>{detail.variants.map((v,i)=><option key={v.id||i} value={v.id} disabled={v.stock===0}>{v.name} — {money(v.price,fx)}{v.stock===0?" (out of stock)":""}</option>)}</select></label>}
  {variant&&<p>{variant.stock===null?"Stock not supplied":"Available stock: "+variant.stock}</p>}
- <div className="hio-cart-controls"><label>Quantity<input type="number" min={min} max={Math.max(min,max)} value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setCartMessage("");}}/></label><button className="hio-primary" disabled={!canAdd} onClick={addToCart}>Add to cart</button>{!owner&&<ProductBuyNowLink className="hio-secondary" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}</div>
+ <div className="hio-cart-controls"><label>Quantity<input type="number" min={min} max={Math.max(min,max)} value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setCartMessage("");}}/></label><button className="hio-primary" disabled={!canAdd} onClick={addToCart}>Add to cart</button></div>
  {detail.variants.length>0&&!variant&&<p className="hio-note">Select an available option to add it to your cart.</p>}{max<min&&<p className="hio-note">Not enough recorded stock for another minimum order.</p>}{cartMessage&&<p role="status" className="hio-note">{cartMessage} <Link href="/cart">View cart</Link>{owner&&<> · <Link href="/owner/checkout">Checkout</Link></>}</p>}
  {detail.attributes.length>0&&<details><summary>Product specifications</summary><dl>{detail.attributes.map((a,i)=><div key={i}><dt>{a.name}</dt><dd>{a.value}</dd></div>)}</dl></details>}
- {detail.url&&<p className="hio-note"><a href={detail.url} target="_blank" rel="noopener noreferrer">Open original supplier listing</a></p>}
+ {detailMarketplace?<SourceActions listing={detailMarketplace}/>:<p className="hio-note">An original marketplace link is not confirmed for this result.</p>}
  <p className="hio-note">Reference product price. China delivery: {typeof detail.domesticFreightCny==="number"?money(detail.domesticFreightCny,fx)+" (estimate)":"Unconfirmed"}. International shipping is separate.</p>{items&&<button className="hio-secondary" onClick={()=>{setDetail(null);setVariant(null);}}>Back to results</button>}</div>
  </article>}
  {items&&!detail&&<><div className="hio-results-head"><h2>Search results</h2><span>{total!==null?total.toLocaleString()+" matches · ":""}Page {page}</span></div>
