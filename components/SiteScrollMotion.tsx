@@ -30,7 +30,7 @@ export default function SiteScrollMotion(){
   const play=(el:HTMLElement,delay=0)=>{
    if(typeof el.animate!=="function"||el.matches(":focus-within"))return;
    const compact=window.innerWidth<=760;
-   const anim=el.animate([{opacity:.55,translate:"0 "+(compact?16:30)+"px"},{opacity:1,translate:"0 0"}],{duration:compact?420:620,delay,easing:"cubic-bezier(.22,1,.36,1)",fill:"none"});
+   const anim=el.animate([{opacity:.55,translate:"0 "+(compact?16:30)+"px"},{opacity:1,translate:"0 0"}],{duration:compact?420:620,delay,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
    animations.set(el,anim);
    anim.onfinish=anim.oncancel=()=>animations.delete(el);
   };
@@ -86,6 +86,14 @@ export default function SiteScrollMotion(){
     if("ResizeObserver" in window){ro=new ResizeObserver(measure);ro.observe(pair[0]);if(header)ro.observe(header)}
    }
    const browsing=/^\/(search|shop-for-yourself|seller|product|how-it-works|membership)(\/|$)/.test(pathname)&&!/^\/membership\//.test(pathname);
+   const heading=main.querySelector<HTMLElement>("h1");
+   if(heading&&!seen.has(heading)){
+    seen.add(heading);
+    if(!pair&&heading.getBoundingClientRect().top<window.innerHeight&&heading.getBoundingClientRect().bottom>0&&typeof heading.animate==="function"){
+     const anim=heading.animate([{opacity:.8,translate:"0 8px"},{opacity:1,translate:"0 0"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
+     animations.set(heading,anim);anim.onfinish=anim.oncancel=()=>animations.delete(heading);
+    }
+   }
    const candidates=main.querySelectorAll<HTMLElement>(browsing?cardSelector+","+editorialSelector:editorialSelector);
    for(const el of candidates){
     if(seen.has(el))continue;
