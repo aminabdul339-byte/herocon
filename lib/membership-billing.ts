@@ -1,4 +1,5 @@
 import "server-only";
+import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {get,put} from "@vercel/blob";
 import {currentCustomer,type Customer} from "@/lib/customer-auth";
 
@@ -30,12 +31,14 @@ export function ownerTestAllowed(user:Customer){
  return ownerTestConfigured()&&user.id===process.env.HEROCON_MEMBERSHIP_OWNER_TEST_USER_ID;
 }
 export function canSubscribeToMembership(user:Customer,mode:MembershipMode){
+ if(FREE_PLATFORM_ACCESS)return false;
  return mode==="test"||
   (process.env.HEROCON_MEMBERSHIP_LIVE_ENABLED==="true"&&
    process.env.HEROCON_MEMBERSHIP_POLICIES_APPROVED==="true")||
   ownerTestAllowed(user);
 }
 export function enabledMembershipMode():MembershipMode|null{
+ if(FREE_PLATFORM_ACCESS)return null;
  const test=process.env.HEROCON_MEMBERSHIP_TEST_ENABLED==="true"&&
   process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_")&&
   process.env.HEROCON_MEMBERSHIP_TEST_PRICE_ID?.startsWith("price_")&&

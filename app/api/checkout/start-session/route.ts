@@ -1,3 +1,4 @@
+import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {NextResponse} from "next/server";
 import {getApprovedQuote,quoteIdOk,quoteIsCurrent,verifyApprovedQuoteStock,QuoteError} from "@/lib/approved-checkout";
 import {checkoutLaunchReadiness} from "@/lib/live-checkout";
@@ -21,7 +22,7 @@ export async function POST(request:Request){
  if(!customer)return response({error:"Sign in to your free Herocon account before purchasing."},401);
  // Private sample-order stage: even paid subscribers cannot start product payment.
  if(!isOwnerPremiumCustomer(customer))return response({error:"Herocon purchasing is currently limited to its designated owner pilot account."},403);
- if(!await checkActiveMembership(customer))
+ if(!FREE_PLATFORM_ACCESS&&!await checkActiveMembership(customer))
   return response({error:"An active Herocon membership (£9.99/month) is required only when purchasing products. Membership billing is not available yet."},403);
  const origin=request.headers.get("origin");
  try{if(!origin||new URL(origin).origin!=="https://herocon.store")return response({error:"Checkout must be started from Herocon."},403);}

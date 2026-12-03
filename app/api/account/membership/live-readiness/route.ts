@@ -1,3 +1,4 @@
+import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {NextResponse} from "next/server";
 import {currentCustomer} from "@/lib/customer-auth";
 
@@ -30,7 +31,7 @@ export async function GET(){
   livePortalConfigured:portal.startsWith("bpc_"),
   rotatedKeyAttested:process.env.HEROCON_STRIPE_KEY_ROTATED==="true",
   membershipTermsApproved:process.env.HEROCON_MEMBERSHIP_POLICIES_APPROVED==="true",
-  recurringBillingEnabled:process.env.HEROCON_MEMBERSHIP_LIVE_ENABLED==="true",
+  recurringBillingEnabled:!FREE_PLATFORM_ACCESS&&process.env.HEROCON_MEMBERSHIP_LIVE_ENABLED==="true",
   productPaymentsEnabled:process.env.HEROCON_STRIPE_LIVE_CHECKOUT_ENABLED==="true",
   supplierPurchasesEnabled:process.env.HEROCON_ORDER_SUBMISSION_ENABLED==="true"
  };

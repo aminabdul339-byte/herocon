@@ -1,13 +1,15 @@
+import {FREE_PLATFORM_ACCESS} from "@/lib/membership-policy";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import Link from "next/link";
+import {redirect} from "next/navigation";
 import Header from "@/components/Header";
 import type {Metadata} from "next";
 import {currentCustomer} from "@/lib/customer-auth";
 import {isOwnerPremiumCustomer} from "@/lib/owner-premium";
 
 export const metadata:Metadata={
- title:"Herocon Membership — £9.99/month",
- description:"£9.99 monthly early-access membership for Herocon. Product orders and shipping checkout are not yet available."
+ title:FREE_PLATFORM_ACCESS?"Create your free Herocon account":"Herocon Membership — £9.99/month",
+ description:FREE_PLATFORM_ACCESS?"All available Herocon platform features are free with your account.":"£9.99 monthly early-access membership for Herocon. Product orders and shipping checkout are not yet available."
 };
 
 const benefits=[
@@ -18,6 +20,7 @@ const benefits=[
 ];
 
 export default async function MembershipPage(){
+ if(FREE_PLATFORM_ACCESS)redirect("/account");
  const ownerPremium=isOwnerPremiumCustomer(await currentCustomer());
  return <main className="hc-member-page hc-membership-clean">
   <Header/>
