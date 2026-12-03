@@ -76,7 +76,7 @@ html body .hc-site :is(.sc-button-dark,.sc-searchbar button,.hc-personal-search-
 html body .hc-site :is(.sc-button-dark,.sc-searchbar button,.hc-personal-search-button,.hc-self-link-primary,.hc-link-search-bar button,.hio-primary,.hc-buy-now-button,.hc-account-primary-link,.hc-cart-bulk-buy,.hc-contact-send):hover:not(:disabled){background:var(--nr-noir)!important}
 html body .hc-site :is(.hc-add-cart-button,.hc-detail-source-button,.hc-source-btn,.source-btn,.original-btn){border-color:var(--nr-plum)!important}
 html body .hc-site :is(.hc-add-cart-button){background:var(--nr-ivory)!important;color:var(--nr-plum)!important}
-html body .hc-site :is(.sc-filter-active,.sc-active-filters,.hc-center-tab[aria-current=page],.hc-account-tabs button.active){background:var(--nr-blush)!important;color:var(--nr-noir)!important;border-color:var(--nr-rose)!important}
+html body .hc-site :is(.sc-filter-active,.sc-active-filters,.hc-center-tab[aria-current=page]){background:var(--nr-blush)!important;color:var(--nr-noir)!important;border-color:var(--nr-rose)!important}
 html body .hc-site :where(input:not([type=checkbox]):not([type=radio]),select,textarea){border-color:var(--nr-border)}
 html body .hc-site :where(a,button,input,select,textarea):focus-visible{outline:2px solid var(--nr-link);outline-offset:3px}
 html body .hc-site :is(.hc-founder-cta,.sg-outro){background:var(--nr-gradient)!important;color:var(--nr-on-dark)!important}
@@ -307,4 +307,22 @@ html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines .hc-cart-line:last
  html body .hc-site .hc-cart-page .hc-cart-wrap .hc-cart-lines{
   padding:9px;
  }
+}
+
+/* Account selector only: distinguish the active mode without affecting other tabs or pages. */
+html body .hc-site .hc-account-page .hc-account-tabs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;
+ border-radius:12px;background:var(--nr-blush)!important;
+}
+html body .hc-site .hc-account-page .hc-account-tabs button{
+ min-width:0;min-height:44px;margin:0;padding:10px 6px;border:1px solid transparent!important;
+ border-radius:9px;background:transparent!important;color:var(--nr-link)!important;
+ box-shadow:none!important;font-weight:650;line-height:1.3;
+}
+html body .hc-site .hc-account-page .hc-account-tabs button.active{
+ background:var(--nr-plum)!important;color:var(--nr-ivory)!important;
+ border-color:var(--nr-plum)!important;box-shadow:none!important;
+}
+html body .hc-site .hc-account-page .hc-account-tabs button:focus-visible{
+ outline:2px solid var(--nr-plum);outline-offset:2px;
 }
