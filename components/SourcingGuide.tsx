@@ -58,7 +58,10 @@ const questions=[
  ["Do I need a membership?","No. Browsing, opening a free account and saving products in your cart are free. The optional £9.99 monthly early-access membership is not required to use these features."],
  ["Is the displayed product price the total I will pay?","No. Catalogue prices are references and may change. Check supplier prices, international shipping, agent charges, VAT and applicable customs duties before purchasing."],
  ["Can I source products for my own business?","Yes, you can use the catalogue to research products and suppliers. Check samples, minimum order quantities, product safety, intellectual-property rights and full landed costs before reselling."],
- ["Who handles my order if I buy through an agent?","The external marketplace or independent buying agent handles that transaction, including its payment, delivery and buyer-protection terms. Herocon does not manage those external orders."]
+ ["Who handles my order if I buy through an agent?","The external marketplace or independent buying agent handles that transaction, including its payment, delivery and buyer-protection terms. Herocon does not manage those external orders."],
+ ["Can I return an item after it arrives?","Returning an item to China can be expensive and some sellers or agents may not accept international returns. That is why quality-control (QC) checks matter: where your agent offers them, inspect the warehouse photos, measurements and selected variants, and raise any issues before approving international shipping. Check the seller’s and agent’s return policies and deadlines before ordering. Any applicable statutory consumer rights remain unaffected."],
+ ["Why should I check quality-control photos before shipping?","If your buying agent offers warehouse inspection photos, check the colour, size, measurements, condition and visible defects before approving dispatch. Photos cannot guarantee authenticity, fit or quality, and return windows may be short."],
+ ["Why might I pay for shipping separately?","With many independent buying agents, the first payment covers the item and domestic delivery to their warehouse. International shipping and any additional agent fees are calculated separately. Check the agent’s terms, VAT and customs costs before committing."]
 ] as const;
 
 type JourneyIcon="find"|"cart"|"pay"|"source"|"deliver";
