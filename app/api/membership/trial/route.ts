@@ -22,7 +22,7 @@ export async function POST(req:Request){
  try{
   const raw=await req.text();if(raw.length>2000)return reply({error:"Request too long."},413);
   const d=JSON.parse(raw);if(!d||typeof d!=="object")return reply({error:"Invalid request."},400);
-  if(d.action==="signup"||d.action==="start")return reply({error:"New public Premium trials are no longer offered. Join Free or choose Premium.",code:"PUBLIC_TRIAL_CLOSED"},410);
+  if(d.action==="signup"||d.action==="start")return reply({error:"All available account features are free. Use the account page to sign up.",code:"PUBLIC_TRIAL_CLOSED"},410);
   if(!customerAuthConfigured())return reply({error:"Email sign-in is unavailable."},503);
   flow=typeof d.action==="string"&&["signup","resend","verify","start"].includes(d.action)?d.action:"trial";
   if(d.action==="resend"){

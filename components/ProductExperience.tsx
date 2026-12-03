@@ -177,7 +177,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     setCartMessage("Your browser did not allow us to save your selection before sign-up. Please enable browser storage and try again.");
     return;
    }
-   const destination=buyNow?"/membership/activate?next="+encodeURIComponent("/cart?checkout=1"):"/cart";
+   const destination="/cart";
    router.push("/account?next="+encodeURIComponent(destination));
    setCartMessage("Create a free account or sign in to keep this selection. No membership charge is required to add products.");
    return;
@@ -185,7 +185,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   if(!hydrated){setCartMessage("Your cart is loading. Please try again.");return;}
   addItems(rows);
   setCartMessage(rows.length===1?"Added to your cart.":"Selected options added to your cart.");
-  if(buyNow)router.push(verified.ownerPremium?"/cart":"/membership/activate?next="+encodeURIComponent("/cart?checkout=1"));
+  if(buyNow)router.push("/cart");
  }
 
  return <>

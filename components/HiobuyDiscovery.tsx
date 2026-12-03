@@ -57,7 +57,6 @@ export default function HiobuyDiscovery({initialUrl,initialId="",initialChannel=
  {mode==="image"&&<p className="hio-note">Use a product photo without personal information. Images are processed by our sourcing partner. <Link href="/privacy-policy">Privacy policy</Link>.</p>}
  {!owner&&balance&&<div className="hc-finder-allowance" role="status">
  {balance.tier==="free"&&balance.methods?<span>{balance.methods[mode==="parse"?"link":mode==="search"?"keyword":"image"].remaining} {mode==="parse"?"link lookups":mode==="search"?"keyword searches":"image searches"} remaining</span>:<span>{balance.remaining} {balance.tier==="premium"?"monthly":balance.tier==="trial"?"trial":""} search credits remaining</span>}
- <Link href="/membership">View membership</Link>
  </div>}{owner&&savedSearches.length>0&&<details className="hio-history"><summary>Recent saved searches</summary><div>{savedSearches.map(s=><button type="button" key={s.id} disabled={busy} onClick={()=>void run({action:"saved",id:s.id})}>{s.label}<small>{new Date(s.savedAt).toLocaleDateString()}</small></button>)}</div></details>}
  {unified&&mode==="parse"&&!owner&&<p className="hio-note">Already in our catalogue? <Link className="hc-finder-switch" href="/find-product">Search saved product links</Link>.</p>}
  </>;
@@ -69,7 +68,7 @@ export default function HiobuyDiscovery({initialUrl,initialId="",initialChannel=
  <section className="hio-results" aria-live="polite">
  {busy&&<p role="status" className="hio-status">Retrieving marketplace data…</p>}
  {cacheMessage&&<p className="hio-note" role="status">{cacheMessage}</p>}
- {error&&<p role="alert" className="hio-status hio-error">{error}{balance?.tier==="free"&&/credits have been used/i.test(error)&&<> <Link href="/membership">Explore Premium</Link>.</>}</p>}
+ {error&&<p role="alert" className="hio-status hio-error">{error}</p>}
  {detail&&<article className="hio-detail">
  <div><div className="hio-photo">{(detail.images[activePhoto]||variant?.image)?<img src={detail.images[activePhoto]||variant?.image} alt={detail.title} referrerPolicy="no-referrer"/>:<span>No product photo supplied</span>}</div><div className="hio-thumbs">{detail.images.map((src,i)=><button key={src} onClick={()=>{setActivePhoto(i);}} aria-label={"View photo "+(i+1)} aria-pressed={!variant&&activePhoto===i}><img src={src} alt="" referrerPolicy="no-referrer" loading="lazy"/></button>)}</div></div>
  <div className="hio-detail-info"><p className="sc-kicker">{market(detail.channel)} · Product details</p><h2>{detail.title}</h2><p className="hio-price">{money(variant?variant.price??detail.price:detail.price,fx)}</p>{detail.seller&&<p>Seller: {detail.seller}</p>}{detail.minimum!==null&&<p>Minimum order: {detail.minimum}</p>}

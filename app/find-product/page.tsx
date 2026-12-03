@@ -33,7 +33,7 @@ export default async function FindProductPage({searchParams}:{searchParams:Promi
    {!liveMethod&&<ProductLinkForm key={initialUrl} defaultValue={initialUrl}/>}
    {!access.customer?<div className="hc-link-guest"><p>{liveMethod==="search"?"Join free to search for products by keyword.":liveMethod==="image"?"Join free to find products by photo.":liveMethod==="parse"?"Sign in to look up a live 1688 or Weidian product link.":initialUrl?"If your product is not already in the public catalogue, sign in to look up its supplier details.":"Browse saved products without signing in. Join free to try live product discovery."}</p><Link className="hc-link-guest-cta" href={login}>Sign in or join free</Link></div>:<>
     <p className="hio-note">Can’t find your product? <Link className="hc-finder-switch" href={"/find-product?method=live-link"+(initialUrl?"&url="+encodeURIComponent(initialUrl):"")}>Try a live search</Link>.</p>
-    {!access.premium&&<p className="hio-note">Free membership includes a one-time discovery allowance.</p>}
+    <p className="hio-note">Your free account includes 50 new live marketplace requests each month, subject to shared availability.</p>
    </>}
    <div className="hc-link-platforms"><span>{liveMethod==="search"||liveMethod==="image"?"Live search":liveMethod==="parse"?"Live product links":"Saved product links"}</span><ul aria-label="Supported marketplaces">{(liveMethod==="search"||liveMethod==="image"?["1688"]:liveMethod==="parse"?["1688","Weidian"]:["1688","Taobao","Tmall","Weidian"]).map(m=><li key={m}>{m}</li>)}</ul></div>
   </ProductFinderPanel>

@@ -165,51 +165,8 @@ async function verifyMonthlyPrice(mode:MembershipMode){
   object.recurring?.interval!=="month"||object.recurring?.interval_count!==1)
   throw new MembershipBillingError(503,"The configured membership is not the approved £9.99 monthly plan.");
 }
-export async function createMembershipCheckout(user:Customer,mode:MembershipMode):Promise<string>{
- if(!billingConfigured(mode))throw new MembershipBillingError(503,"Membership checkout is not enabled.");
- if(!canSubscribeToMembership(user,mode))throw new MembershipBillingError(403,"Membership is not available for this account.");
- await verifyMonthlyPrice(mode);
- if(mode==="live")await verifyLiveAccountAndCancellationPortal();
- const existing=await getMembershipStatus(user,mode);
- if(existing.active)throw new MembershipBillingError(409,"Your Herocon membership is already active.");
- if(["past_due","unpaid","incomplete","paused"].includes(existing.status))
-  throw new MembershipBillingError(409,"Please manage your existing subscription or contact support before starting another.");
- const customer=await memberStripeCustomer(user,mode,true);
- if(!customer)throw new MembershipBillingError(503,"Membership customer could not be created.");
- const {price}=stripeConfig(mode);
- // Reuse an outstanding subscription Checkout rather than allowing a customer
- // to accidentally pay for two memberships from separate browser tabs.
- const pending=await stripe<{data:{url?:string;status?:string;mode?:string;metadata?:Record<string,string>;expires_at?:number}[]}>(mode,
-  "checkout/sessions?customer="+encodeURIComponent(customer)+"&status=open&limit=100");
- const existingSession=(pending.data||[]).find(session=>
-  session.mode==="subscription"&&session.status==="open"&&
-  session.metadata?.purpose==="herocon_membership"&&
-  session.metadata?.herocon_user_id===user.id&&
-  session.metadata?.herocon_price_id===price&&
-  typeof session.expires_at==="number"&&session.expires_at*1000>Date.now()+60*1000&&
-  session.url?.startsWith("https://checkout.stripe.com/"));
- if(existingSession?.url)return existingSession.url;
- const form=new URLSearchParams();
- form.set("mode","subscription");
- form.set("customer",customer);
- form.set("line_items[0][price]",price);
- form.set("line_items[0][quantity]","1");
- form.set("client_reference_id",user.id);
- form.set("metadata[herocon_user_id]",user.id);
- form.set("metadata[purpose]","herocon_membership");
- form.set("metadata[herocon_price_id]",price);
- form.set("subscription_data[metadata][herocon_user_id]",user.id);
- form.set("subscription_data[metadata][herocon_plan]","gbp_999_month");
- form.set("success_url","https://herocon.store/membership/activate?status=success");
- form.set("cancel_url","https://herocon.store/membership/activate?status=cancelled");
- form.set("payment_method_types[0]","card");
- form.set("billing_address_collection","required");
- const checkout=await stripe<{id:string;url?:string;livemode:boolean;mode:string}>(mode,
-  "checkout/sessions",form,"herocon-member-checkout-"+mode+"-"+user.id+"-"+Math.floor(Date.now()/600000));
- if(checkout.livemode!==(mode==="live")||checkout.mode!=="subscription"||
-  typeof checkout.url!=="string"||!checkout.url.startsWith("https://checkout.stripe.com/"))
-  throw new MembershipBillingError(502,"Stripe returned an unexpected subscription checkout.");
- return checkout.url;
+export async function createMembershipCheckout(_user:Customer,_mode:MembershipMode):Promise<string>{
+ throw new MembershipBillingError(410,"Paid memberships are discontinued.");
 }
 export async function createMembershipPortal(user:Customer,mode:MembershipMode):Promise<string>{
  // Keep cancellation and billing history available even if checkout is disabled.
