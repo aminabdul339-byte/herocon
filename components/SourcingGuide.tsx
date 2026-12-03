@@ -151,7 +151,7 @@ export default function SourcingGuide(){
      <p className={styles.overline}>THE HEROCON EXPERIENCE</p>
      <h1 id="sourcing-story-heading">How sourcing <em>works.</em></h1>
      <p className={styles.intro}>Choose a product, add it to your cart and let Herocon arrange the rest when our purchasing service launches.</p>
-     <div className={styles.heroActions}><Link href="/search" className={styles.primary}>Explore products <ArrowIcon direction="right"/></Link><Link href="/find-product" className={styles.secondary}>Paste a product link</Link></div>
+     <div className={styles.heroActions}><a href="/search#catalogue-top" className={styles.primary}>Explore products <ArrowIcon direction="right"/></a><Link href="/find-product" className={styles.secondary}>Paste a product link</Link></div>
      <div className={styles.heroAvailability}><span aria-hidden="true"/><p>Explore and build your cart today. Integrated purchasing and delivery are coming soon.</p></div>
     </div>
 
@@ -227,7 +227,7 @@ export default function SourcingGuide(){
   <section className={styles.end}>
    <div className={styles.wrap+" "+styles.endGrid}>
     <div><h2>What are you looking for?</h2><p>Choose where you'd like to start.</p></div>
-    <div className={styles.actions}><Link href="/start-a-business" className={styles.primary}>Start a business <ArrowIcon direction="right"/></Link><Link href="/shop-for-yourself" className={styles.secondary}>Shop for yourself <ArrowIcon direction="right"/></Link></div>
+    <div className={styles.actions}><a href="/search#catalogue-top" className={styles.primary}>Start a business <ArrowIcon direction="right"/></a><a href="/shop-for-yourself#shop-top" className={styles.secondary}>Shop for yourself <ArrowIcon direction="right"/></a></div>
    </div>
   </section>
  </div>;
