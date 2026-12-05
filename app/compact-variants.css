@@ -27,3 +27,18 @@ html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-
 .hc-bulk-options-toggle svg{width:16px;height:16px}
 .hc-selected-product-price{margin:18px 0 14px!important}
 @media(max-width:600px){.hc-compact-options{gap:15px}.hc-option-pill.is-photo{width:54px;height:54px}.hc-option-rail{gap:8px}.hc-option-pill{padding:9px 13px}.hc-option-pill.is-photo{padding:3px}}
+
+/* Tighter controls, no oversized clipped supplier descriptions. */
+.hc-compact-options{gap:14px}
+.hc-compact-option-group legend{gap:7px;margin-bottom:7px;align-items:baseline}
+.hc-compact-option-group legend b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-option-rail{gap:7px}
+.hc-option-pill:not(.is-photo){min-height:36px;min-width:36px;padding:7px 12px;max-width:100%;font-size:12px}
+.hc-option-pill:not(.is-photo) span{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.3}
+.hc-option-pill.is-size{min-height:34px;min-width:34px;padding:6px 10px;font-size:12px;justify-content:center}
+.hc-option-pill.is-size span{text-align:center}
+.hc-option-full-label{margin:5px 0 0;font-size:11px;color:var(--nr-muted,#6e6067)}
+.hc-option-full-label summary{cursor:pointer}
+.hc-option-full-label p{font-size:12px;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
+.hc-selected-product-price+.hc-compact-stock{margin-top:-8px}
+@media(max-width:600px){.hc-option-pill.is-size{min-height:36px;min-width:36px;padding:6px 9px}.hc-compact-options{gap:13px}}

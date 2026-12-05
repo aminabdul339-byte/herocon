@@ -20,3 +20,21 @@ test("unstructured supplier options retain their exact labels",()=>{
  const [g]=variantGroups([{key:"1",label:"Design A",available:true,attributes:[]}]);
  assert.equal(g.name,"Option");assert.equal(g.options[0].target,"1");
 });
+
+const {compactOptionLabel,variantPhoto}=m.exports;
+test("ring sizes and stone labels are compact while retaining the original",()=>{
+ assert.equal(compactOptionLabel("Ring size","Size 8 finger circumference [48-49mm]"),"8");
+ assert.equal(compactOptionLabel("Colour","Brilliant Nebula 2-carat diamond ring comes with a counter gift box"),"2 carat");
+ const groups=variantGroups([{key:"1",label:"Ring",available:true,attributes:[{name:"Ring size",value:"Size 8 finger circumference [48-49mm]"}]}]);
+ assert.equal(groups[0].options[0].value,"Size 8 finger circumference [48-49mm]");
+ assert.equal(groups[0].options[0].label,"8");
+});
+test("missing size photo uses only a uniquely matching design photo",()=>{
+ const variants=[row("a","Black","S"),{...row("b","Black","M"),image:undefined},row("c","Rose","M")];
+ assert.equal(variantPhoto(variants,variants[1]),variants[0].image);
+ assert.equal(variantPhoto([variants[1],variants[2]],variants[1]),undefined);
+});
+test("one standard option remains selectable",()=>{
+ const only={key:"standard",label:"Standard",available:true,attributes:[]};
+ assert.equal(variantGroups([only],only)[0].options[0].target,"standard");
+});

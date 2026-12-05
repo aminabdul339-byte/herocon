@@ -2,7 +2,8 @@ export type VariantChoice={key:string;label:string;image?:string|null;available:
 export const optionName=(name:string)=>{
  const n=name.trim();
  if(/^(colou?r|colou?r classification|颜色|顏色|色号)$/i.test(n))return "Colour";
- if(/^(size|shoe size|尺码|尺寸|tamaño)$/i.test(n))return "Size";
+ if(/^(ring size|ring sizes|戒指尺寸|戒指尺码)$/i.test(n))return "Ring size";
+ if(/^(size|sizes|shoe size|尺码|尺寸|tamaño)$/i.test(n))return "Size";
  if(/^(style|款式)$/i.test(n))return "Style";
  return n;
 };
@@ -12,7 +13,30 @@ export function choiceAttributes(row:VariantChoice){
  if(!attrs.size)attrs.set("Option",row.label||row.key);
  return attrs;
 }
-const rank=(n:string)=>n==="Colour"?0:n==="Style"?1:n==="Size"?3:2;
+export const isSizeGroup=(name:string)=>/\bsize\b/i.test(name);
+const rank=(n:string)=>n==="Colour"?0:n==="Style"?1:isSizeGroup(n)?3:2;
+export function compactOptionLabel(name:string,value:string){
+ const v=value.trim();
+ if(isSizeGroup(name)){
+  const number=v.match(/^(?:size\s*)?(\d+(?:\.\d+)?)\s+(?:finger circumference|ring circumference)/i);
+  if(number)return number[1];
+  const simple=v.match(/^(?:size\s*)?(XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|\d+XL|\d+(?:\.\d+)?)$/i);
+  if(simple)return simple[1].toUpperCase();
+ }
+ const carat=v.match(/\b(\d+(?:\.\d+)?)\s*[- ]?carats?\b/i);
+ if(carat&&/\bring\b/i.test(v))return carat[1]+" carat";
+ const minutes=v.match(/\b(\d+)\s*[- ]?minutes?\b/i);
+ if(minutes&&/\bring\b/i.test(v))return minutes[1]+" minute";
+ return v;
+}
+export function variantPhoto(rows:VariantChoice[],active?:VariantChoice):string|undefined{
+ if(!active)return;
+ if(active.image)return active.image;
+ const attrs=[...choiceAttributes(active)].filter(([name])=>!isSizeGroup(name));
+ if(!attrs.length)return;
+ const photos=[...new Set(rows.filter(row=>attrs.every(([name,value])=>choiceAttributes(row).get(name)===value)).map(row=>row.image).filter((v):v is string=>Boolean(v)))];
+ return photos.length===1?photos[0]:undefined;
+}
 export function variantGroups(rows:VariantChoice[],active?:VariantChoice){
  const prepared=rows.map(row=>({row,attrs:choiceAttributes(row)}));
  const selected=active?choiceAttributes(active):new Map<string,string>();
@@ -20,13 +44,19 @@ export function variantGroups(rows:VariantChoice[],active?:VariantChoice){
  return names.map((name,index)=>{
   const previous=names.slice(0,index);
   const values=[...new Set(prepared.map(p=>p.attrs.get(name)).filter((v):v is string=>Boolean(v)))];
-  return {name,selected:selected.get(name),options:values.map(value=>{
+  const sizeGroup=isSizeGroup(name);
+  if(sizeGroup)values.sort((a,b)=>compactOptionLabel(name,a).localeCompare(compactOptionLabel(name,b),undefined,{numeric:true}));
+  const displayName=name==="Colour"&&values.some(v=>/\b(?:carat|minute)[s]?\b/i.test(v))&&values.every(v=>/\bring\b/i.test(v))?"Stone option":name;
+  const shortLabels=values.map(v=>compactOptionLabel(name,v));
+  return {name:displayName,selected:selected.get(name),options:values.map((value,index)=>{
    const matches=prepared.filter(p=>p.attrs.get(name)===value);
    const eligible=matches.filter(p=>p.row.available&&previous.every(n=>!selected.has(n)||p.attrs.get(n)===selected.get(n)));
    const score=(p:typeof prepared[number])=>names.slice(index+1).reduce((s,n)=>s+(selected.has(n)&&selected.get(n)===p.attrs.get(n)?1:0),0);
-   const best=[...eligible].sort((a,b)=>score(b)-score(a))[0];
-   const image=best?.row.image||matches.find(p=>p.row.image)?.row.image;
-   return {value,target:best?.row.key,image:image||undefined};
+   const best=eligible.find(p=>p.row.key===active?.key)||[...eligible].sort((a,b)=>score(b)-score(a))[0];
+   const image=best?variantPhoto(rows,best.row):undefined;
+   const short=shortLabels[index];
+   const label=shortLabels.filter(x=>x===short).length===1?short:value;
+   return {value,label,target:best?.row.key,image};
   })};
  });
 }
