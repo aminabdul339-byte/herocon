@@ -38,3 +38,24 @@ test("one standard option remains selectable",()=>{
  const only={key:"standard",label:"Standard",available:true,attributes:[]};
  assert.equal(variantGroups([only],only)[0].options[0].target,"standard");
 });
+
+const {recordedMoney,exactChoicePrice}=m.exports;
+test("selected exact sizes use different recorded prices",()=>{
+ const small={...row("s","Black","S"),priceCNY:50};
+ const large={...row("l","Black","L"),priceCNY:65};
+ assert.deepEqual(exactChoicePrice([small,large],small),{amount:50,currency:"CNY"});
+ assert.deepEqual(exactChoicePrice([small,large],large),{amount:65,currency:"CNY"});
+ assert.equal(exactChoicePrice([small,large],row("m","Black","M")),undefined);
+});
+test("recorded preview option may use exact saved variant, never a neighbouring size",()=>{
+ const saved={...row("sku","Rose","M"),priceGBP:12.5};
+ assert.deepEqual(exactChoicePrice([saved],row("preview","Rose","M")),{amount:12.5,currency:"GBP"});
+ assert.equal(exactChoicePrice([saved],row("preview","Rose","L")),undefined);
+ assert.equal(exactChoicePrice([saved,{...saved,key:"other",priceGBP:15}],row("preview","Rose","M")),undefined);
+});
+test("same recorded price is legitimate and zero is retained",()=>{
+ const sizes=[{...row("a","Black","S"),priceCNY:20},{...row("b","Black","M"),priceCNY:20}];
+ assert.deepEqual(exactChoicePrice(sizes,sizes[0]),exactChoicePrice(sizes,sizes[1]));
+ assert.deepEqual(recordedMoney(0,null),{amount:0,currency:"CNY"});
+ assert.equal(recordedMoney(null,null),undefined);
+});

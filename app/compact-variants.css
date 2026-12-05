@@ -64,3 +64,8 @@ html body .hc-site .hc-collapsible-product-details{padding:0!important;margin-bo
 .hc-product-details-content{padding:0 0 24px}
 .hc-detail-intro{font-size:13px;color:var(--nr-muted,#6e6067);margin:0 0 20px}
 @media(max-width:600px){html body .hc-site .hc-editorial-product-layout .thumbs.hc-all-gallery-thumbs>button{flex-basis:54px!important;min-width:54px!important;width:54px!important;height:54px!important;max-width:54px!important}.hc-collapsible-product-details>summary{font-size:15px;padding:17px 0}}
+
+/* Restore editorial heading scale without reopening product information. */
+html body .hc-site .hc-collapsible-product-details>summary{font-size:clamp(24px,2.5vw,34px);font-weight:650;letter-spacing:-.035em;padding:24px 0}
+html body .hc-site .hc-collapsible-product-details>summary svg{width:23px;height:23px}
+@media(max-width:600px){html body .hc-site .hc-collapsible-product-details>summary{font-size:23px;padding:19px 0}}

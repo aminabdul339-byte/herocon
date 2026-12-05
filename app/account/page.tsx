@@ -1,7 +1,7 @@
 "use client";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import Link from "next/link";
-import {Suspense,useEffect,useMemo,useState} from "react";
+import {Suspense,useEffect,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import Header from "@/components/Header";
 import {useCart,PENDING_CART_KEY,cartStorageKey,type CartItem} from "@/components/CartProvider";
@@ -50,7 +50,6 @@ function AccountContent(){
  const [readyToConfirm,setReadyToConfirm]=useState(false);
  const [verificationCode,setVerificationCode]=useState("");
  const {account}=useCart();
- const pending=useMemo(()=>Boolean(next),[next]);
  useEffect(()=>{
   if(search.get("error")==="confirmation")setNotice("That confirmation link has expired or could not be verified. Please request another email.");
   else if(search.get("confirmed")==="1")setNotice("Your email is confirmed. You can now use your free Herocon account.");
@@ -110,8 +109,6 @@ function AccountContent(){
    <div className="hc-account-intro">
     <h1>{account.status==="authenticated"?"Your account":"Welcome to Herocon"}</h1>
     <p>Explore Chinese marketplaces, discover new products and plan your purchases. All available account features are free.</p>
-    {account.status!=="authenticated"&&<div className="hc-account-offer"><div className="hc-account-offer-top"><strong>Free account</strong><span>£0</span></div><p>Access all available sourcing tools, including 50 new live marketplace requests per month. No card required.</p></div>}
-    {pending&&<p className="hc-account-pending">You will return to your requested page after sign-in.</p>}
    </div>
    <div className="hc-account-card">
     {account.status==="authenticated"&&!next?<>

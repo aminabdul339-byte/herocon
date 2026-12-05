@@ -1,7 +1,7 @@
 "use client";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import CompactVariantSelector from "@/components/CompactVariantSelector";
-import {variantPhoto,type VariantChoice} from "@/lib/variant-choice";
+import {variantPhoto,recordedMoney,exactChoicePrice,type VariantChoice,type PricedChoice} from "@/lib/variant-choice";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
@@ -83,21 +83,18 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const sellerImages=source?.images.length?source.images:images;
  const gallery=[...new Set([selectedPhoto,...images,...sellerImages].filter((x):x is string=>!!x))].filter(x=>!badImages.includes(x));
  const chosenIndex=Math.min(image,Math.max(0,gallery.length-1));
- const priceCNY=sourceVariant?.price??source?.offerPrice??source?.listPrice;
- const variantPrices=(source?.variants||[]).map(v=>v.price).filter((x):x is number=>x!=null&&Number.isFinite(x));
- const minPrice=variantPrices.length?Math.min(...variantPrices):null;
- const maxPrice=variantPrices.length?Math.max(...variantPrices):null;
- const priceRange=minPrice!=null&&maxPrice!=null?(minPrice===maxPrice?dualPrice(minPrice):
-  (gbpOnly||wholesale)?(fx?formatGBP(minPrice*fx.rate)+" – "+formatGBP(maxPrice*fx.rate):formatCNY(minPrice)+" – "+formatCNY(maxPrice)):
-  formatCNY(minPrice)+" – "+formatCNY(maxPrice)+(fx?" ≈ "+formatGBP(minPrice*fx.rate)+" – "+formatGBP(maxPrice*fx.rate):"")):null;
+ const priceCNY=source?.offerPrice??source?.listPrice??product.priceCNY;
  const cataloguePrice=price&&price!=="View marketplace price"?price:"Price to be confirmed";
  const recordedVariantPriceCNY=originalMatching?.priceCNY??product.priceCNY;
- const exactOriginal=sourceVariant?originalVariants.find(v=>v.id===sourceVariant.skuCode||v.upstreamSkuId===sourceVariant.skuCode):originalMatching;
- const exactCny=sourceVariant?.price??exactOriginal?.priceCNY;
- const exactGbp=exactOriginal?.price;
- const exactPrice=exactCny!=null?dualPrice(exactCny):exactGbp!=null?formatGBP(exactGbp):null;
- const priceLabel=previewOnly?cataloguePrice:exactPrice??(matchingSkus.length||originalRows.length?cataloguePrice:priceCNY!=null?dualPrice(priceCNY):cataloguePrice);
- const referenceOnly=previewOnly||((matchingSkus.length>0||originalRows.length>0)&&!exactPrice);
+ const pricedOriginals:PricedChoice[]=originalRows.map((row,index)=>({...row,key:originalVariants[index].id,upstreamSkuId:originalVariants[index].upstreamSkuId,priceCNY:originalVariants[index].priceCNY,priceGBP:originalVariants[index].price}));
+ const selectedMoney=matchingSkus.length&&!previewOnly?recordedMoney(sourceVariant?.price,null)??exactChoicePrice(pricedOriginals,activeChoice,sourceVariant?.skuCode):
+  previewOnly?exactChoicePrice(pricedOriginals,activeChoice):
+  originalRows.length?recordedMoney(originalMatching?.priceCNY,originalMatching?.price):undefined;
+ const listingMoney=recordedMoney(priceCNY,product.priceGBP??(/^£[\d,.]+$/.test(cataloguePrice)?Number(cataloguePrice.slice(1).replace(/,/g,"")):null));
+ const shownMoney=selectedMoney??listingMoney;
+ const moneyLabel=(money:NonNullable<typeof shownMoney>)=>money.currency==="CNY"?dualPrice(money.amount):formatGBP(money.amount);
+ const priceLabel=shownMoney?moneyLabel(shownMoney):cataloguePrice;
+ const referenceOnly=!selectedMoney&&(previewOnly||matchingSkus.length>0||originalRows.length>0);
  function selectCompact(key:string){
   setActiveSku(key);setImage(0);setCartMessage("");
   setSingleQuantity(1);
@@ -145,7 +142,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   let rows:CartItem[]=[];
   if(previewOnly){
    const chosenQuantities=activePreview?{[activePreview.key]:singleQuantity}:{};
-   rows=planningCartRows(common,possibleOptions,chosenQuantities,activePreview,product.priceGBP??null);
+   rows=planningCartRows(common,possibleOptions,chosenQuantities,activePreview,shownMoney?.currency==="GBP"?shownMoney.amount:shownMoney?.currency==="CNY"&&fx?shownMoney.amount*fx.rate:product.priceGBP??null);
   }else if(source&&source.variants.length>0){
    const chosen=sourceVariant&&sourceVariant.stock!==0?[sourceVariant]:[];
    rows=chosen.map(variant=>({
@@ -155,23 +152,19 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     skuCode:variant.skuCode,
     variant:variant.options.map(p=>p.name+": "+p.value).join(" / ")||variant.title,
     quantity:Math.max(1,Math.min(singleQuantity,variant.stock??999,999)),
-    unitPrice:variant.price??originalVariants.find(v=>v.id===variant.skuCode||v.upstreamSkuId===variant.skuCode)?.priceCNY??source.offerPrice??source.listPrice,
-    currency:"CNY" as const
+    unitPrice:shownMoney?.amount??null,
+    currency:shownMoney?.currency??"CNY"
    }));
   }else{
    if(originalVariants.length&&!originalMatching){setCartMessage("Please choose an available option.");return;}
    const variantName=originalMatching?(originalMatching.attributes?.map(a=>a.name+": "+a.value).join(" / ")||originalMatching.label||[originalMatching.colour,originalMatching.style,originalMatching.size].filter(Boolean).join(" / ")):standardOnly?"Standard":[colour&&"Colour: "+colour,size&&"Size: "+size,style&&"Style: "+style].filter(Boolean).join(" / ");
-   const fallbackCNY=originalMatching?.priceCNY;
-   const fallbackGbp=originalMatching?.price??product.priceGBP??(price.startsWith("£")?Number(price.slice(1).replace(/,/g,"")):null);
-   const referenceCny=fallbackCNY??(originalMatching?.price==null?source?.offerPrice??source?.listPrice??product.priceCNY:null);
-   const fallbackPrice=referenceCny??fallbackGbp;
    rows=[{
     ...common,
     key:listing+"::"+(originalMatching?.id||"standard"),
     variant:variantName,
     quantity:singleQuantity,
-    unitPrice:typeof fallbackPrice==="number"&&Number.isFinite(fallbackPrice)?fallbackPrice:null,
-    currency:referenceCny!=null?"CNY":"GBP"
+    unitPrice:shownMoney?.amount??null,
+    currency:shownMoney?.currency??"GBP"
    }];
   }
   if(displayOnly&&!previewOnly)rows=rows.map(({skuCode:_,...row})=>({...row,key:listing+"::plan::"+JSON.stringify(row.variant),planningOnly:true,domesticFreightCny:null}));
@@ -240,7 +233,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
       <Selector label="STYLE" value={style} items={styles} set={value=>{setStyle(value);setImage(0);setCartMessage("");}}/>
       <div className="hc-simple-quantity"><span>Quantity</span><div className="sc-sku-qty"><button type="button" onClick={()=>setSingleQuantity(Math.max(1,singleQuantity-1))} disabled={singleQuantity<=1}>−</button><output>{singleQuantity}</output><button type="button" onClick={()=>setSingleQuantity(Math.min(999,singleQuantity+1))}>+</button></div></div>
     </>}
-    <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · option price not recorded</p>}
+    <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · selected option price not recorded</p>}
     <div className="hc-buy-actions">
      <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>Add to cart</button>
      {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(true)}>Buy now</button>:

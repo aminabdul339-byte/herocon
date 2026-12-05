@@ -60,3 +60,25 @@ export function variantGroups(rows:VariantChoice[],active?:VariantChoice){
   })};
  });
 }
+
+export type RecordedMoney={amount:number;currency:"CNY"|"GBP"};
+export type PricedChoice=VariantChoice&{priceCNY?:number|null;priceGBP?:number|null;upstreamSkuId?:string};
+export function recordedMoney(cny:unknown,gbp:unknown):RecordedMoney|undefined{
+ if(typeof cny==="number"&&Number.isFinite(cny)&&cny>=0)return {amount:cny,currency:"CNY"};
+ if(typeof gbp==="number"&&Number.isFinite(gbp)&&gbp>=0)return {amount:gbp,currency:"GBP"};
+}
+const normalizeValue=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+export function exactChoicePrice(rows:PricedChoice[],active:VariantChoice|undefined,sku?:string):RecordedMoney|undefined{
+ if(!active)return;
+ const direct=sku?rows.filter(row=>row.key===sku||row.upstreamSkuId===sku):[];
+ const attrs=choiceAttributes(active);
+ const candidates=direct.length?direct:rows.filter(row=>{
+  const other=choiceAttributes(row);
+  return attrs.size===other.size&&[...attrs].every(([name,value])=>other.has(name)&&normalizeValue(other.get(name)!)===normalizeValue(value));
+ });
+ if(!candidates.length)return;
+ const prices=candidates.map(row=>recordedMoney(row.priceCNY,row.priceGBP));
+ const first=prices[0];
+ // Multiple records must all agree. Never use another size's or colour's price.
+ return first&&prices.every(price=>price?.amount===first.amount&&price.currency===first.currency)?first:undefined;
+}

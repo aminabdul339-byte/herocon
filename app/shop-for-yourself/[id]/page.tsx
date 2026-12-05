@@ -106,7 +106,7 @@ export default async function ShopProductPage({params,searchParams}:Params){
          price={price}
          gbpOnly
          initialSource={enrichment?{...toDisplaySupplierDetails(enrichment),chinaDomesticFreight:enrichment.chinaDomesticFreight??await savedDomesticFreight(item.originalUrl)}:source?{...source,chinaDomesticFreight:await savedDomesticFreight(item.originalUrl)}:undefined}
-         initialFx={(enrichment||source)?{rate:rates.cnyToGbp,date:rates.cnyDate}:undefined}
+         initialFx={{rate:rates.cnyToGbp,date:rates.cnyDate}}
          buckydropEnabled={Boolean(source&&!enrichment)}
          sourceLookupFailed={!source&&!enrichment}
          customProductPath={"/shop-for-yourself/"+encodeURIComponent(item.id)+"?audience="+audience}
