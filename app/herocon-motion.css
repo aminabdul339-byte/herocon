@@ -39,3 +39,5 @@ html body .hc-site .hc-add-cart-button[data-hc-added=true]{background:#493443!im
  html body .hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action,.hc-collapsible-product-details>summary svg){transition:none!important}
  html body .hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action):active{transform:none!important}
 }
+
+.hc-cart-confirm-icon{width:15px;height:15px;vertical-align:middle;margin-right:4px}
