@@ -6,13 +6,13 @@ html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-
 .hc-compact-variant-area{margin:18px 0 10px;min-width:0}
 .hc-compact-options{display:grid;gap:19px;min-width:0}
 .hc-compact-option-group{margin:0;padding:0;border:0;min-width:0;max-width:100%}
-.hc-compact-option-group legend{display:flex;align-items:baseline;gap:8px;max-width:100%;padding:0;margin-bottom:10px;color:var(--nr-muted,#6e6067);font:600 11px/1.45 inherit;letter-spacing:.07em}
+.hc-compact-option-group legend{display:flex;align-items:baseline;gap:8px;max-width:100%;padding:0;margin-bottom:10px;color:var(--nr-muted,#6e6067);font-family:inherit;font-size:11px;font-weight:600;line-height:1.45;letter-spacing:.07em}
 .hc-compact-option-group legend>span{text-transform:uppercase;flex:none;font-size:11px;font-weight:650}
 .hc-compact-option-group legend b{color:var(--nr-noir,#211e22);font-size:13px;font-weight:500;letter-spacing:0;overflow-wrap:anywhere}
 .hc-option-rail-wrap{position:relative;min-width:0}
 .hc-option-rail{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:4px 3px;min-width:0}
 .hc-option-rail.is-horizontal{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:var(--nr-border,#e3d7d8) transparent;overscroll-behavior-x:contain;padding-right:32px}
-.hc-option-pill{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;max-width:230px;min-height:44px;padding:10px 15px;border:1px solid var(--nr-border,#e3d7d8);border-radius:999px;background:var(--nr-ivory,#fffdfb);color:var(--nr-noir,#211e22);font:500 13px/1.25 inherit;font-size:13px;cursor:pointer;box-sizing:border-box}
+.hc-option-pill{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;max-width:230px;min-height:44px;padding:10px 15px;border:1px solid var(--nr-border,#e3d7d8);border-radius:999px;background:var(--nr-ivory,#fffdfb);color:var(--nr-noir,#211e22);font-family:inherit;font-size:13px;font-weight:500;line-height:1.25;cursor:pointer;box-sizing:border-box}
 .hc-option-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc-option-pill.is-selected{border-color:var(--nr-link,#805068);background:var(--nr-blush,#efe0e4);box-shadow:0 0 0 1px var(--nr-link,#805068)}
 .hc-option-pill.is-photo{width:60px;height:60px;padding:3px;background:var(--nr-ivory,#fffdfb)}

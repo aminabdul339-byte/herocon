@@ -86,7 +86,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   formatCNY(minPrice)+" – "+formatCNY(maxPrice)+(fx?" ≈ "+formatGBP(minPrice*fx.rate)+" – "+formatGBP(maxPrice*fx.rate):"")):null;
  const cataloguePrice=price&&price!=="View marketplace price"?price:"Price to be confirmed";
  const recordedVariantPriceCNY=originalMatching?.priceCNY??product.priceCNY;
- const priceLabel=source?((gbpOnly||wholesale)&&!fx&&cataloguePrice!=="Price to be confirmed"&&!activeSku?cataloguePrice:source.variants.length>0&&!sourceVariant?"Option unavailable":
+ const priceLabel=previewOnly?cataloguePrice:source?((gbpOnly||wholesale)&&!fx&&cataloguePrice!=="Price to be confirmed"&&!activeSku?cataloguePrice:source.variants.length>0&&!sourceVariant?"Option unavailable":
   sourceVariant?.price!=null?dualPrice(sourceVariant.price):priceRange||
   (priceCNY!=null?dualPrice(priceCNY):cataloguePrice)):
   recordedVariantPriceCNY!=null?dualPrice(recordedVariantPriceCNY):originalMatching?.price!=null?formatGBP(originalMatching.price):cataloguePrice;
@@ -355,7 +355,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     </aside>
    </div>
   </section>
-  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{browseOnly?<button type="button" disabled={outOfStock||!listing||!hydrated||account.status==="checking"} onClick={()=>void handleCart(false)}>Add to cart</button>:<ProductBuyNowLink arrow/>}</div>
+  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{browseOnly?<button type="button" disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(!wholesale&&compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(false)}>Add to cart</button>:<ProductBuyNowLink arrow/>}</div>
  </>;
 }
 function Selector({label,value,items,set}:{label:string;value?:string;items:string[];set:(v:string)=>void}){
