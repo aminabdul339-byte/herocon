@@ -1,5 +1,7 @@
 "use client";
 import {ArrowIcon} from "@/components/ArrowIcon";
+import MotionProductPhoto from "@/components/MotionProductPhoto";
+import {useProductDisclosureMotion,useTitleMotion} from "@/components/ProductDisclosureMotion";
 import CompactVariantSelector from "@/components/CompactVariantSelector";
 import {variantPhoto,recordedMoney,exactChoicePrice,compareSizes,type VariantChoice,type PricedChoice} from "@/lib/variant-choice";
 import {useEffect,useMemo,useRef,useState} from "react";
@@ -38,6 +40,11 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const [cartMessage,setCartMessage]=useState("");
  const [showFullDescription,setShowFullDescription]=useState(false);
  const [showFullTitle,setShowFullTitle]=useState(false);
+ const titleHeading=useRef<HTMLHeadingElement>(null);
+ const prepareTitle=useTitleMotion(titleHeading,showFullTitle);
+ useProductDisclosureMotion();
+ const [addedFeedback,setAddedFeedback]=useState(0);
+ useEffect(()=>{if(!addedFeedback)return;const timer=window.setTimeout(()=>setAddedFeedback(0),1600);return()=>window.clearTimeout(timer)},[addedFeedback]);
  const [fx,setFx]=useState<ForexRate|null>(initialFx||null);
 
  useEffect(()=>{
@@ -188,6 +195,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   }
   if(!hydrated){setCartMessage("Your cart is loading. Please try again.");return;}
   addItems(rows);
+  setAddedFeedback(Date.now());
   setCartMessage(rows.length===1?"Added to your cart.":"Selected options added to your cart.");
   if(buyNow)router.push("/cart");
  }
@@ -196,7 +204,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   <section className="product-layout hc-editorial-product-layout">
    <div className="hc-editorial-gallery">
     <div className={"gallery-main"+(gallery[chosenIndex]?" hc-fit-photo":"")+(id==="579377089-13"&&gallery[chosenIndex]===product.imageUrl?" hc-trim-supplier-margin":"")} onTouchStart={e=>{galleryTouch.current=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}} onTouchCancel={()=>{galleryTouch.current=null;}} onTouchEnd={e=>{const start=galleryTouch.current;galleryTouch.current=null;if(!start||gallery.length<2||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)setImage((chosenIndex+(dx<0?1:-1)+gallery.length)%gallery.length);}}>
-     {gallery[chosenIndex]?<img src={gallery[chosenIndex]} alt={title} referrerPolicy="no-referrer" onError={()=>{const failed=gallery[chosenIndex];setBadImages(previous=>previous.includes(failed)?previous:[...previous,failed]);}}/>:<div className="hc-image-missing">Product image currently unavailable</div>}
+     {gallery[chosenIndex]?<MotionProductPhoto src={gallery[chosenIndex]} alt={title} onError={failed=>setBadImages(previous=>previous.includes(failed)?previous:[...previous,failed])}/>:<div className="hc-image-missing">Product image currently unavailable</div>}
      <span className="gallery-count">{gallery.length?chosenIndex+1:0} / {gallery.length}</span>
      {gallery.length>1&&<div className="hc-gallery-controls" aria-label="Product image gallery">
        <button type="button" aria-label="Previous product photograph" onClick={()=>setImage((chosenIndex-1+gallery.length)%gallery.length)}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -209,7 +217,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    </div>
    <aside className="buy-panel">
     <p className="eyebrow">{product.category||"Product details"}</p>
-    <h1 className="hc-single-product-title"><button type="button" title={title} aria-expanded={showFullTitle} onClick={()=>setShowFullTitle(v=>!v)} className={showFullTitle?"is-expanded":""}>{title}</button></h1>
+    <h1 ref={titleHeading} className="hc-single-product-title"><button type="button" title={title} aria-expanded={showFullTitle} onClick={()=>{prepareTitle();setShowFullTitle(v=>!v)}} className={showFullTitle?"is-expanded":""}>{title}</button></h1>
 
     {outOfStock&&<p className="hc-source-unverified" role="status">Supplier reports unavailable</p>}
     <div className="hc-seller-row">
@@ -235,7 +243,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     </>}
     <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · selected option price not recorded</p>}
     <div className="hc-buy-actions">
-     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>Add to cart</button>
+     <button type="button" className="hc-add-cart-button" data-hc-added={addedFeedback&&cartMessage.includes("Added")?"true":undefined} onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>{addedFeedback&&cartMessage.includes("Added")?"✓ Added to cart":"Add to cart"}</button>
      {ownerDirectBuy&&!browseOnly?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>

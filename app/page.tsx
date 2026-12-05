@@ -5,6 +5,7 @@ import {featuredPreviewIds} from "@/lib/catalogue-access-model";
 import {productId} from "@/lib/catalogue";
 import AtelierHero from "@/components/AtelierHero";
 import HomeScrollStory from "@/components/HomeScrollStory";
+import HomeFeaturedRail from "@/components/HomeFeaturedRail";
 import ProductCard from "@/components/ProductCard";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
 import {personalAll} from "@/lib/catalogue-access";
@@ -56,7 +57,7 @@ export default async function Home(){
         <Link className="hm-featured-view-all" href="/search">Explore all products <Arrow up/></Link>
       </div>
       {featured.length>0
-        ? <div className="hm-featured-grid hc-premium-featured-grid">{featured}</div>
+        ? <HomeFeaturedRail>{featured}</HomeFeaturedRail>
         : <div className="hm-featured-empty"><p>Our next edit is on its way.</p><Link href="/search">Browse all products <Arrow up/></Link></div>}
     </section>
 

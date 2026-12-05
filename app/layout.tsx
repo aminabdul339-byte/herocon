@@ -16,6 +16,7 @@ import "./herocon-flow.css";
 import "./noir-rose.css";
 import "./site-scroll-motion.css";
 import "./compact-variants.css";
+import "./herocon-motion.css";
 import SiteScrollMotion from "@/components/SiteScrollMotion";
 import CatalogueReturnRestoration from "@/components/CatalogueReturnRestoration";
 import type {Metadata} from "next";

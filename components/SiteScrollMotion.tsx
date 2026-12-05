@@ -33,7 +33,9 @@ export default function SiteScrollMotion(){
   const play=(el:HTMLElement,delay=0)=>{
    if(returning||document.documentElement.dataset.hcCatalogueRestoring||typeof el.animate!=="function"||el.matches(":focus-within"))return;
    const compact=window.innerWidth<=760;
-   const anim=el.animate([{opacity:.55,translate:"0 "+(compact?16:30)+"px"},{opacity:1,translate:"0 0"}],{duration:compact?420:620,delay,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+   const photo=el.matches(".hc-product-card")?el.querySelector<HTMLElement>(".hc-image-wrap img"):null;
+   const target=photo||el;
+   const anim=target.animate(photo?[{opacity:.90,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}]:[{opacity:.82,transform:"translateY("+(compact?8:16)+"px)"},{opacity:1,transform:"translateY(0)"}],{duration:photo?230:compact?360:480,delay:photo?Math.min(delay,45):delay,easing:"cubic-bezier(.22,1,.36,1)"});
    animations.set(el,anim);
    anim.onfinish=anim.oncancel=()=>animations.delete(el);
   };
@@ -102,7 +104,7 @@ export default function SiteScrollMotion(){
    if(heading&&!seen.has(heading)){
     seen.add(heading);
     if(!returning&&!pair&&heading.getBoundingClientRect().top<window.innerHeight&&heading.getBoundingClientRect().bottom>0&&typeof heading.animate==="function"){
-     const anim=heading.animate([{opacity:.8,translate:"0 8px"},{opacity:1,translate:"0 0"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
+     const anim=heading.animate([{opacity:.85,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
      animations.set(heading,anim);anim.onfinish=anim.oncancel=()=>animations.delete(heading);
     }
    }
@@ -110,8 +112,8 @@ export default function SiteScrollMotion(){
    for(const el of candidates){
     if(seen.has(el))continue;
     seen.add(el);
-    // Product cards should appear at full opacity with no delayed entrance or geometry changes.
-    if(returning||el.matches(".sc-results-grid > .hc-product-card,.hc-personal-grid > .hc-product-card"))continue;
+    // Never animate a restored catalogue. Fresh reveals move only the image, not card geometry.
+    if(returning)continue;
     const rect=el.getBoundingClientRect();
     if(rect.top>=window.innerHeight&&io){
      marked.add(el);io.observe(el);

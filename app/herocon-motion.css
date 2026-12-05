@@ -1,0 +1,41 @@
+/* Editorial motion: no layout changes on catalogue cards; no extra dependencies. */
+@keyframes hc-photo-exit{from{opacity:1}to{opacity:0}}
+@keyframes hc-menu-enter{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hc-menu-link-enter{from{opacity:.65;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hc-backdrop-enter{from{opacity:0}to{opacity:1}}
+@keyframes hc-cart-pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.20)}}
+@keyframes hc-hero-heading{from{opacity:.78;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hc-hero-drift{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+html body .hc-site .hc-editorial-product-layout .gallery-main>img.hc-motion-photo-previous{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;z-index:1;pointer-events:none;animation:hc-photo-exit 250ms ease-out both}
+.hc-motion-menu-backdrop{position:fixed;inset:0;background:#211e2229;z-index:39;animation:hc-backdrop-enter 220ms ease-out both}
+html body .hc-site .sc-header .sc-mobile-menu{animation:hc-menu-enter 280ms cubic-bezier(.22,1,.36,1) both}
+.hc-site .sc-mobile-menu>a{animation:hc-menu-link-enter 220ms cubic-bezier(.22,1,.36,1) both}
+.hc-site .sc-mobile-menu>a:nth-child(2){animation-delay:22ms}
+.hc-site .sc-mobile-menu>a:nth-child(3){animation-delay:44ms}
+.hc-site .sc-mobile-menu>a:nth-child(n+4){animation-delay:66ms}
+.hc-site .hc-nav-cart-count[data-hc-pulse=true]{animation:hc-cart-pulse 320ms ease-out both}
+html body .hc-site .hc-add-cart-button[data-hc-added=true]{background:#493443!important;color:#fff!important}
+.hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action){transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease,transform 150ms ease}
+.hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action):active:not(:disabled){transform:scale(.97)}
+.hc-site .hc-collapsible-product-details>summary svg{transition:transform 260ms cubic-bezier(.22,1,.36,1)}
+.hc-site .hc-collapsible-product-details[data-hc-motion-closing=true]>summary svg{transform:rotate(0deg)}
+.hc-site .hc-card-photo-link img{transition:transform 350ms cubic-bezier(.22,1,.36,1)}
+@media(hover:hover) and (pointer:fine){.hc-site .hc-card-photo-link:hover img{transform:scale(1.045)}}
+@media(pointer:coarse){.hc-site .hc-card-photo-link:active img{transform:scale(.985)}}
+.hc-site .hm-home .hd-studio h1{animation:hc-hero-heading 480ms cubic-bezier(.22,1,.36,1) both}
+.hc-site .hm-home .hd-studio-copy{animation:none}
+.hc-home-showcase{min-width:0}
+.hc-home-showcase-control{display:block;margin:8px 0 0 auto;padding:8px 12px;border:1px solid #e3d7d8;border-radius:999px;background:transparent;color:#493443;font-size:11px;cursor:pointer}
+@media(max-width:760px){
+ html body .hc-site .hm-home .hm-featured-grid.hc-home-showcase-rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/2);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;gap:10px;padding:3px 0 9px;scrollbar-width:thin}
+ .hc-home-showcase-rail>.hc-product-card{scroll-snap-align:start}
+ /* A short, finite movement is lighter than continuous mobile parallax. */
+ html body .hc-site .hm-home .hd-scene .hd-float{animation:hc-hero-drift 3s ease-in-out 1;will-change:auto}
+ html body .hc-site .hm-home .hd-scene:focus-within .hd-float{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .hc-site :is(.hc-motion-photo-previous,.sc-mobile-menu,.sc-mobile-menu>a,.hc-motion-menu-backdrop,.hc-nav-cart-count,.hc-card-photo-link img,.hd-studio h1,.hd-studio-copy,.hd-scene .hd-float){animation:none!important;transition:none!important;transform:none!important}
+ .hc-motion-photo-previous{display:none!important}
+ html body .hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action,.hc-collapsible-product-details>summary svg){transition:none!important}
+ html body .hc-site :is(.hc-add-cart-button,.hc-buy-now-button,.hc-option-pill,.sc-sku-qty button,.hc-gallery-controls button,.sc-mobile-toggle,.hd-studio-action):active{transform:none!important}
+}

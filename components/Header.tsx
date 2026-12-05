@@ -31,7 +31,14 @@ export default function Header(){
     return ()=>{window.removeEventListener("keydown",onKeyDown);window.removeEventListener("resize",onResize);};
   },[]);
 
-  const {count,account}=useCart();
+  const {count,account,hydrated}=useCart();
+  const previousCount=useRef<number|null>(null);
+  const [cartPulse,setCartPulse]=useState(0);
+  useEffect(()=>{
+   if(!hydrated){previousCount.current=null;return;}
+   if(previousCount.current!==null&&count>previousCount.current)setCartPulse(v=>v+1);
+   previousCount.current=count;
+  },[count,hydrated]);
   const showSourcingGuide=pathname!=="/";
   const catalogueTop=(url:string)=>url==="/search"?"/search#catalogue-top":"/shop-for-yourself#shop-top";
   const isCatalogue=(url:string)=>url==="/search"||url==="/shop-for-yourself";
@@ -50,7 +57,7 @@ export default function Header(){
           </Link>
           <Link className="hc-cart-nav-link hc-mobile-cart-link" href="/cart" aria-label={"Cart with "+count+" items"}>
             <svg className="hc-mobile-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 5.5h2l2 10.5h11.4l2-8H6.2"/><circle cx="9" cy="19.5" r="1"/><circle cx="18" cy="19.5" r="1"/></svg>
-            <span className="hc-nav-cart-label">Cart</span><span className="hc-nav-cart-count">{count}</span>
+            <span className="hc-nav-cart-label">Cart</span><span key={cartPulse} className="hc-nav-cart-count" data-hc-pulse={cartPulse?"true":undefined}>{count}</span>
           </Link>
           <Link className="sc-nav-cta" href="/find-product">Product Finder <NavArrow/></Link>
           <button ref={menuToggleRef} type="button" className="sc-mobile-toggle" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="sc-mobile-menu" onClick={()=>setOpen(!open)}>
@@ -60,5 +67,6 @@ export default function Header(){
       </div>
       {open&&<nav ref={mobileMenuRef} id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=>isCatalogue(url)?<a key={url} href={catalogueTop(url)} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></a>:<Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
     </header>
+    {open&&<div className="hc-motion-menu-backdrop" aria-hidden="true" onClick={()=>setOpen(false)}/>}
   </>;
 }

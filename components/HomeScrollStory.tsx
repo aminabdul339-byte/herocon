@@ -64,7 +64,7 @@ export default function HomeScrollStory({hero,children}:{hero:ReactNode;children
      }
     },{threshold:.08});
     cards.forEach((card,i)=>{
-     card.style.setProperty("--hcs-delay",(i%(window.innerWidth<=760?2:4))*85+"ms");
+     card.style.setProperty("--hcs-delay",(i%(window.innerWidth<=760?2:4))*35+"ms");
      if(card.getBoundingClientRect().top>=window.innerHeight){
       card.dataset.hcsCard="waiting";intersection?.observe(card);
      }else card.dataset.hcsCard="visible";
