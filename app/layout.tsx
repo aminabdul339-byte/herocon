@@ -16,11 +16,12 @@ import "./noir-rose.css";
 import type {Metadata} from "next";
 import {CartProvider} from "@/components/CartProvider";
 import Footer from "@/components/Footer";
+import CatalogueScrollRestoration from "@/components/CatalogueScrollRestoration";
 export const metadata:Metadata={
   title:{default:"Herocon — Source smarter. Build your business.",template:"%s | Herocon"},
   description:"Discover wholesale products from Chinese marketplaces, learn how sourcing works and plan your first import with Herocon.",
   metadataBase:new URL("https://herocon.store")
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en"><body><CartProvider><div className="hc-site">{children}<Footer/></div></CartProvider></body></html>;
+ return <html lang="en" data-scroll-behavior="smooth"><body><CatalogueScrollRestoration/><CartProvider><div className="hc-site">{children}<Footer/></div></CartProvider></body></html>;
 }
