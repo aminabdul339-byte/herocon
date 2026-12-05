@@ -26,7 +26,7 @@ export default function MotionProductPhoto({src,alt,onError}:{src:string;alt:str
   return()=>window.clearTimeout(timer);
  },[previous,shown]);
  return <>
-  <img src={shown} alt={alt} referrerPolicy="no-referrer" onError={()=>{if(shown===src)onError(shown)}}/>
+  <img src={shown} alt={alt} fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={()=>{if(shown===src)onError(shown)}}/>
   {previous&&<img key={shown} className="hc-motion-photo-previous" src={previous} alt="" aria-hidden="true" referrerPolicy="no-referrer"/>}
  </>;
 }

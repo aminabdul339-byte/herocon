@@ -24,7 +24,8 @@ export default function SiteScrollMotion(){
   let parent:HTMLElement|null=null;
   let heroText:HTMLElement[]=[];
   let header:HTMLElement|null=null;
-  let pinTop=0,frame=0,scanFrame=0,stageHeight=0;
+  let pinTop=0,frame=0,scanFrame=0,stageHeight=0,lastProgress=-1;
+  let lastFades:number[]=[];
   let io:IntersectionObserver|undefined,ro:ResizeObserver|undefined,mo:MutationObserver|undefined;
   const seen=new WeakSet<HTMLElement>();
   const marked=new Set<HTMLElement>();
@@ -51,7 +52,10 @@ export default function SiteScrollMotion(){
    // Fade whole text blocks before the foreground sheet crosses their glyphs.
    // Read geometry first; opacity never changes the layout or scroll position.
    const fades=heroText.map(el=>clamp((sheetTop-el.getBoundingClientRect().bottom-8)/64));
-   heroText.forEach((el,i)=>el.style.setProperty("--hcs-text-opacity",String(fades[i]*fades[i]*(3-2*fades[i]))));
+   heroText.forEach((el,i)=>{if(lastFades[i]!==fades[i])el.style.setProperty("--hcs-text-opacity",String(fades[i]*fades[i]*(3-2*fades[i])))});
+   lastFades=fades;
+   if(p===lastProgress)return;
+   lastProgress=p;
    const e=p*p*(3-2*p);
    hero.style.setProperty("--hcs-route-scale",String(1-.065*e));
    hero.style.setProperty("--hcs-route-y",(-22*e)+"px");
@@ -68,7 +72,7 @@ export default function SiteScrollMotion(){
   const clearPair=()=>{
    ro?.disconnect();
    for(const el of heroText){delete el.dataset.hcsText;el.style.removeProperty("--hcs-text-opacity")}
-   heroText=[];
+   heroText=[];lastFades=[];lastProgress=-1;
    if(pair){
     const [hero,sheet]=pair;
     delete hero.dataset.hcsRouteHero;delete sheet.dataset.hcsRouteSheet;
@@ -108,6 +112,7 @@ export default function SiteScrollMotion(){
      animations.set(heading,anim);anim.onfinish=anim.oncancel=()=>animations.delete(heading);
     }
    }
+   if(returning)return;
    const candidates=main.querySelectorAll<HTMLElement>(browsing?cardSelector+","+editorialSelector:editorialSelector);
    for(const el of candidates){
     if(seen.has(el))continue;
@@ -146,7 +151,9 @@ export default function SiteScrollMotion(){
    },{threshold:.10,rootMargin:"0px 0px 0px 0px"});
    scan();
    const site=document.querySelector(".hc-site");
-   if(site){mo=new MutationObserver(requestScan);mo.observe(site,{childList:true,subtree:true})}
+   if(site){mo=new MutationObserver(records=>{
+    if(records.some(record=>Array.from(record.addedNodes).some(node=>node instanceof HTMLElement&&(node.matches("main,"+cardSelector+","+editorialSelector)||node.querySelector("main,"+cardSelector+","+editorialSelector)))))requestScan();
+   });mo.observe(site,{childList:true,subtree:true})}
    window.addEventListener("scroll",schedule,{passive:true});
    window.addEventListener("resize",measure,{passive:true});
    document.addEventListener("focusin",finishFocus);

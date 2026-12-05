@@ -1,4 +1,5 @@
 import "server-only";
+import {shortPublicCache} from "@/lib/short-public-cache";
 import {personalAll} from "@/lib/catalogue-access";
 import {type PersonalShopProduct} from "@/lib/personal-shop";
 import {enrichPersonalCards} from "@/lib/personal-shop-enrichment";
@@ -16,7 +17,7 @@ export const genderName:Record<Audience,string>={women:"women's",men:"men's"};
 function nameCompare(a:PersonalShopProduct,b:PersonalShopProduct){return a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true});}
 
 
-export async function personalBrowse(filters:Filters){
+async function computePersonalBrowse(filters:Filters){
  const {audience}=filters;const sort=filters.sort;
  const [women,men]=await Promise.all([personalAll("women"),personalAll("men")]);
  const available=(a:Audience)=>a==="women"?women:men;
@@ -43,4 +44,11 @@ export async function personalBrowse(filters:Filters){
 export async function personalCards(visible:PersonalShopProduct[]){
  const shown=await enrichPersonalCards(visible);
  return shown.map(({collectedDetails,...card})=>card);
+}
+
+const browseCache=shortPublicCache<Awaited<ReturnType<typeof computePersonalBrowse>>>(10,25000);
+export function personalBrowse(filters:Filters){
+ const key=JSON.stringify([filters.audience,filters.category,filters.q.trim().toLowerCase(),filters.sort]);
+ // Page is only used to slice matching results by the caller.
+ return browseCache(key,()=>computePersonalBrowse(filters));
 }

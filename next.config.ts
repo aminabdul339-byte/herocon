@@ -1,4 +1,5 @@
 import type {NextConfig} from "next";
+import {CARD_IMAGE_HOSTS} from "./lib/catalogue-image";
 
 /*
  * Default-deny browser policy. Next.js App Router emits inline bootstrapping
@@ -30,7 +31,7 @@ const securityHeaders=[
  {key:"X-Permitted-Cross-Domain-Policies",value:"none"}
 ];
 const nextConfig:NextConfig={
- images:{unoptimized:true},
+ images:{unoptimized:false,remotePatterns:CARD_IMAGE_HOSTS.map(hostname=>({protocol:"https" as const,hostname,port:"",pathname:"/**"})),formats:["image/webp"],minimumCacheTTL:86400},
  experimental:{serverActions:{bodySizeLimit:"1mb"}},
  poweredByHeader:false,
  // Raw catalogue imports are server-read data, not public download endpoints.

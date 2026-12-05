@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "prebuild": "node scripts/check-no-emojis.mjs && npm run test:account && node --test tests/variant-choice.test.cjs && node scripts/audit-detail-names.cjs && node scripts/restore-personal-names.cjs && node scripts/enrich-zaba-women.cjs",
+    "prebuild": "node scripts/check-no-emojis.mjs && npm run test:account && node --test tests/variant-choice.test.cjs tests/catalogue-performance.test.cjs && node scripts/audit-detail-names.cjs && node scripts/restore-personal-names.cjs && node scripts/enrich-zaba-women.cjs",
     "test:account": "node --experimental-strip-types --test tests/shopping-account.test.cjs tests/cart-pricing.test.cjs tests/catalogue-access.test.cjs tests/premium-trial.test.cjs tests/discovery-access.test.cjs tests/women-featured-mix.test.cjs"
   },
   "dependencies": {

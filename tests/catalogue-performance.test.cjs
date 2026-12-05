@@ -1,0 +1,8 @@
+const {test}=require("node:test");const assert=require("node:assert/strict");
+const fs=require("node:fs"),ts=require("typescript"),Module=require("node:module"),path=require("node:path");
+function read(name){const file=path.resolve(__dirname,"../lib/"+name+".ts");const m=new Module(file,module);m._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,file);return m.exports}
+const {shortPublicCache}=read("short-public-cache");
+const {catalogueImageSrcSet}=read("catalogue-image");
+test("public cache shares in-flight requests, expires and evicts",async()=>{let time=0,calls=0;const c=shortPublicCache(2,25,()=>time);const load=async()=>++calls;assert.deepEqual(await Promise.all([c("a",load),c("a",load)]),[1,1]);time=26;assert.equal(await c("a",load),2);await c("b",load);await c("c",load);assert.equal(await c("a",load),5)});
+test("rejected cache entries retry rather than persist",async()=>{const c=shortPublicCache();await assert.rejects(c("x",async()=>{throw Error("temporary")}));assert.equal(await c("x",async()=>42),42)});
+test("responsive source candidates are bounded to public image CDNs",()=>{assert.match(catalogueImageSrcSet("https://img.alicdn.com/bao/uploaded/i1/photo.jpg"),/384w/);assert.match(catalogueImageSrcSet("https://si.geilicdn.com/item.jpg?imageMogr2/thumbnail/720x%3E/format/webp/quality/70"),/1080w/);for(const url of ["https://example.org/photo.jpg","http://img.alicdn.com/photo.jpg","https://img.alicdn.com/photo.jpg?token=secret","https://img.alicdn.com/page","https://img.alicdn.com.evil.com/photo.jpg"])assert.equal(catalogueImageSrcSet(url),undefined)});

@@ -1,4 +1,5 @@
 "use client";
+import {memo} from "react";
 import ProductCard from "@/components/ProductCard";
 import type {Product} from "@/lib/types";
 import type {EnrichedPersonalProduct} from "@/lib/personal-shop-enrichment";
@@ -7,7 +8,7 @@ import {shopPrice,priceIsConverted,type ShopFxRates} from "@/lib/shop-price";
 /** Both personal edits deliberately reuse the SAME card as Start a Business.
  * Only the destination, recorded price and marketplace copy differ.
  */
-export default function ShopPersonalCard({product,rates,audience}:{product:EnrichedPersonalProduct;rates:ShopFxRates;audience:"women"|"men"}){
+function ShopPersonalCard({product,rates,audience,eager=false}:{product:EnrichedPersonalProduct;rates:ShopFxRates;audience:"women"|"men";eager?:boolean}){
  const href="/shop-for-yourself/"+encodeURIComponent(product.id)+"?audience="+audience;
  const original=product.originalUrl.toLowerCase();
  const marketplace=original.includes("weidian.com")?"Weidian":
@@ -29,6 +30,7 @@ export default function ShopPersonalCard({product,rates,audience}:{product:Enric
  const note=priceIsConverted(product)?"":"Reference price";
  return <ProductCard
    product={record}
+   eager={eager}
    titleOverride={product.name}
    hrefOverride={href}
    priceOverride={shopPrice(product,rates)}
@@ -36,3 +38,5 @@ export default function ShopPersonalCard({product,rates,audience}:{product:Enric
    sourceLabelOverride={"Source: "+marketplace}
  />;
 }
+
+export default memo(ShopPersonalCard);

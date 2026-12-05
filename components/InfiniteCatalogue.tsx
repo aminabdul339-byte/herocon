@@ -119,7 +119,7 @@ export default function InfiniteCatalogue(props:Props){
  const shown=Math.min(total,first+items.length-1);
  return <>
   <div className={kind==="personal"?"hc-self-grid hc-personal-grid":"sc-results-grid"} aria-busy={loading} data-catalogue-key={cacheKey} data-catalogue-restored={restored?"true":undefined} onClickCapture={remember}>
-   {items.map((item,i)=>props.kind==="personal"?<ShopPersonalCard key={keyFor(kind,item)} product={item as EnrichedPersonalProduct} rates={props.rates} audience={props.audience}/>:<ProductCard key={keyFor(kind,item)} product={item as Product} eager={i<2}/>)}
+   {items.map((item,i)=>props.kind==="personal"?<ShopPersonalCard key={keyFor(kind,item)} product={item as EnrichedPersonalProduct} rates={props.rates} audience={props.audience} eager={i<2}/>:<ProductCard key={keyFor(kind,item)} product={item as Product} eager={i<2}/>)}
   </div>
   <div className="hc-infinite-footer" ref={sentinel}>
    <div role="status" aria-live="polite">{loading?<><span className="hc-infinite-spinner" aria-hidden="true"/> Loading more products…</>:failed?"Could not load more products.":next===null?"You've reached the end of this collection.":"Scroll to discover more"}</div>

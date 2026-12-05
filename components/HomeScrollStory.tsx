@@ -14,7 +14,7 @@ export default function HomeScrollStory({hero,children}:{hero:ReactNode;children
   let raf=0;
   let observer:ResizeObserver|undefined;
   let intersection:IntersectionObserver|undefined;
-  let stickyTop=0,stageHeight=0,headerHeight=0;
+  let stickyTop=0,stageHeight=0,headerHeight=0,lastProgress=-1;
   const clamp=(x:number)=>Math.min(1,Math.max(0,x));
   const paint=()=>{
    raf=0;
@@ -22,6 +22,8 @@ export default function HomeScrollStory({hero,children}:{hero:ReactNode;children
    const start=Math.min(viewport-12,stickyTop+stageHeight+24);
    const distance=Math.min(viewport*.56,420,Math.max(100,start-headerHeight-28));
    const p=clamp((start-panel.getBoundingClientRect().top)/distance);
+   if(p===lastProgress)return;
+   lastProgress=p;
    const e=p*p*(3-2*p);
    story.style.setProperty("--hcs-scale",String(1-.085*e));
    story.style.setProperty("--hcs-drift",(-34*e)+"px");
@@ -39,7 +41,7 @@ export default function HomeScrollStory({hero,children}:{hero:ReactNode;children
    window.removeEventListener("scroll",schedule);
    window.removeEventListener("resize",measure);
    if(raf)cancelAnimationFrame(raf);
-   raf=0;
+   raf=0;lastProgress=-1;
    observer?.disconnect();intersection?.disconnect();
    delete story.dataset.hcsMotion;
    for(const key of ["--hcs-pin-top","--hcs-scale","--hcs-drift","--hcs-dim"])story.style.removeProperty(key);
