@@ -73,7 +73,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const hasUnknownPrice=selectedRows.some(v=>v.price==null);
  const minOrder=source?.moq!=null&&source.moq>0?source.moq:null;
  const matchingSkus=source?.variants||[];
- const originalMatching=originalVariants.find(v=>"original:"+v.id===activeSku)||originalVariants.find(v=>(!colour||!v.colour||v.colour===colour)&&(!size||!v.size||v.size===size)&&(!style||!v.style||v.style===style)&&v.available!==false);
+ const originalMatching=originalVariants.find(v=>"original:"+v.id===activeSku)||originalVariants.find(v=>(!colour||!v.colour||v.colour===colour)&&(!size||!v.size||v.size===size)&&(!style||!v.style||v.style===style)&&v.available!==false&&v.stock!==0)||originalVariants.find(v=>v.available!==false&&v.stock!==0);
  const {conflict:stockConflict,outOfStock}=supplierAvailability(source);
  const originalRows=originalVariants.map(v=>({key:"original:"+v.id,label:v.label||"Standard",image:v.image,available:!outOfStock&&v.available!==false&&v.stock!==0,attributes:v.attributes?.length?v.attributes:[v.colour?{name:"Colour",value:v.colour}:null,v.style?{name:"Style",value:v.style}:null,v.size?{name:"Size",value:v.size}:null,v.material?{name:"Material",value:v.material}:null].filter((a):a is {name:string;value:string}=>a!==null)}));
  const legacyOptions=matchingSkus.length===0&&!previewOnly&&originalRows.length===0&&Boolean(colours.length||sizes.length||styles.length);
@@ -162,6 +162,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   if(browseOnly&&buyNow){setCartMessage("Please confirm the options on the original listing.");return;}
   if(!listing){setCartMessage("This product does not have a direct marketplace link.");return;}
   if(outOfStock){setCartMessage("The seller currently lists this product as unavailable.");return;}
+  if(compactRows.length&&!compactAvailable&&!(compactBulk&&selectedRows.length)){setCartMessage("Please choose an available seller option.");return;}
   const productPath=customProductPath|| (id==="linked-product"?"/find-product?url="+encodeURIComponent(listing):"/product/"+encodeURIComponent(id));
   const common={productId:id,productPath,title,image:gallery[chosenIndex]||product.imageUrl,marketplaceUrl:listing,domesticFreightCny:source?.chinaDomesticFreight??null};
   let rows:CartItem[]=[];
@@ -184,14 +185,16 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    if(originalVariants.length&&!originalMatching){setCartMessage("Please choose an available option.");return;}
    const variantName=originalMatching?(originalMatching.attributes?.map(a=>a.name+": "+a.value).join(" / ")||originalMatching.label||[originalMatching.colour,originalMatching.style,originalMatching.size].filter(Boolean).join(" / ")):standardOnly?"Standard":[colour&&"Colour: "+colour,size&&"Size: "+size,style&&"Style: "+style].filter(Boolean).join(" / ");
    const fallbackCNY=originalMatching?.priceCNY;
-   const fallbackPrice=fallbackCNY??originalMatching?.price??product.priceGBP??(price.startsWith("£")?Number(price.slice(1).replace(/,/g,"")):null);
+   const fallbackGbp=originalMatching?.price??product.priceGBP??(price.startsWith("£")?Number(price.slice(1).replace(/,/g,"")):null);
+   const referenceCny=fallbackCNY??(originalMatching?.price==null?source?.offerPrice??source?.listPrice??product.priceCNY:null);
+   const fallbackPrice=referenceCny??fallbackGbp;
    rows=[{
     ...common,
     key:listing+"::"+(originalMatching?.id||"standard"),
     variant:variantName,
     quantity:singleQuantity,
-    unitPrice:typeof fallbackPrice==="number"&&Number.isFinite(fallbackPrice)?fallbackPrice:source?.offerPrice??source?.listPrice??null,
-    currency:fallbackCNY!=null||(!Number.isFinite(fallbackPrice)&&source)?"CNY":"GBP"
+    unitPrice:typeof fallbackPrice==="number"&&Number.isFinite(fallbackPrice)?fallbackPrice:null,
+    currency:referenceCny!=null?"CNY":"GBP"
    }];
   }
   if(displayOnly&&!previewOnly)rows=rows.map(({skuCode:_,...row})=>({...row,key:listing+"::plan::"+JSON.stringify(row.variant),planningOnly:true,domesticFreightCny:null}));
@@ -312,7 +315,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · option price not recorded</p>}
     <div className="hc-buy-actions">
      <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(!compactBulk&&compactRows.length>0&&!compactAvailable)}>Add to cart</button>
-     {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>void handleCart(true)}>Buy now</button>:
+     {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable&&!selectedRows.length)} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
     {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>Owner Premium active. Test checkout only; no real charge.</p>}
