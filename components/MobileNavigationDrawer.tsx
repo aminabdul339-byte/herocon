@@ -36,13 +36,13 @@ export default function MobileNavigationDrawer({open,onClose,entries,accountLabe
   </div>
   <nav aria-label="Mobile navigation" className="hc-mobile-drawer-links">
    {entries.map(entry=>{
-    const content=<><MenuIcon name={entry.icon}/><span>{entry.label}</span><MenuIcon name="chevron"/></>;
+    const content=<><span className="hc-drawer-icon" data-icon={entry.icon}><MenuIcon name={entry.icon}/></span><span>{entry.label}</span><MenuIcon name="chevron"/></>;
     return entry.native?<a key={entry.href} href={entry.href} aria-current={entry.active?"page":undefined} onClick={onClose}>{content}</a>:<Link key={entry.href} href={entry.href} aria-current={entry.active?"page":undefined} onClick={onClose}>{content}</Link>;
    })}
   </nav>
   <div className="hc-mobile-drawer-bottom">
-   <Link href="/account" onClick={onClose}><MenuIcon name="account"/><span>{accountLabel}</span></Link>
-   <Link href="/cart" onClick={onClose}><MenuIcon name="cart"/><span>Cart ({count})</span></Link>
+   <Link href="/account" onClick={onClose}><span className="hc-drawer-icon" data-icon="account"><MenuIcon name="account"/></span><span>{accountLabel}</span></Link>
+   <Link href="/cart" onClick={onClose}><span className="hc-drawer-icon" data-icon="cart"><MenuIcon name="cart"/></span><span>Cart ({count})</span></Link>
   </div>
  </dialog>;
 }
