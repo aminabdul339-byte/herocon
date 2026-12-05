@@ -1,0 +1,17 @@
+/* Compact Herocon cookie notice — no modal or page reflow. */
+.hc-site .hc-cookie-banner{
+ position:fixed;z-index:90;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:min(520px,calc(100vw - 32px));
+ box-sizing:border-box;padding:22px 24px;background:var(--nr-noir,#211e22);color:var(--nr-on-dark,#f8f1eb);
+ border:1px solid #e3b4c445;border-radius:22px;box-shadow:0 12px 42px #211e2230;
+ font-family:inherit;text-align:left;
+}
+.hc-cookie-banner h2{font:inherit;font-size:17px;font-weight:700;margin:0 0 8px;color:inherit;}
+.hc-cookie-banner p{font-size:14px;line-height:1.55;margin:0 0 18px;color:var(--nr-on-dark-muted,#e3d4da);}
+.hc-cookie-banner p a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+.hc-cookie-banner-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hc-cookie-banner-actions button{appearance:none;min-height:46px;padding:10px 12px;border-radius:999px;font:inherit;font-size:14px;font-weight:650;line-height:1.2;cursor:pointer;border:1px solid var(--nr-rose-light,#e3b4c4);background:var(--nr-rose-light,#e3b4c4);color:var(--nr-noir,#211e22);}
+.hc-cookie-banner-actions button+button{background:#ffffff0d;border-color:#e3b4c445;color:var(--nr-on-dark,#f8f1eb);}
+.hc-cookie-banner-actions button:first-child:hover{background:var(--nr-rose-hover,#f0cbd7);}
+.hc-cookie-banner-actions button+button:hover{background:#ffffff1c;}
+.hc-cookie-banner :is(a,button):focus-visible{outline:2px solid var(--nr-rose-light,#e3b4c4);outline-offset:3px;}
+@media(max-width:480px){.hc-site .hc-cookie-banner{padding:18px;border-radius:20px;right:12px;width:calc(100vw - 24px);bottom:calc(12px + env(safe-area-inset-bottom));}.hc-cookie-banner p{font-size:13px;margin-bottom:14px;}.hc-cookie-banner-actions{gap:8px;}.hc-cookie-banner-actions button{font-size:13px;}}
