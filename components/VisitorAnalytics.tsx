@@ -42,5 +42,12 @@ export default function VisitorAnalytics(){
   return()=>{clearInterval(timer);document.removeEventListener("visibilitychange",visible);};
  },[path,choice]);
  if(choice!=="unset"||!analyticsPath(path||""))return null;
- return <aside className={styles.banner} aria-label="Cookie and privacy preferences"><div><strong>Your privacy choices</strong><p>We use essential storage to keep Herocon working. Help improve Herocon by allowing optional browsing analytics. No advertising tracking.</p></div><div className={styles.categories}><div><span><b>Essential cookies &amp; storage</b><small>Security, sign-in, your cart and saved privacy choices, when needed.</small></span><span className={styles.status}>Always active</span></div><div><span><b>Optional analytics</b><small>Helps us understand what is useful. Off unless you allow it.</small></span><span className={styles.status}>Optional</span></div></div><div className={styles.actions}><button type="button" onClick={()=>{if(setAnalyticsChoice(false))setChoice("no");}}>Essential only</button><button type="button" onClick={()=>{if(setAnalyticsChoice(true))setChoice("yes");}}>Allow analytics</button></div><a className={styles.settings} href="/cookie-settings">Manage privacy choices</a></aside>;
+ return <aside className={styles.banner} aria-label="Cookie and privacy preferences">
+  <strong>Cookies</strong>
+  <p>We use essential cookies and storage for sign-in and your cart. With your permission, we use optional browsing analytics to improve Herocon. No advertising tracking. <a href="/privacy-policy">Privacy</a></p>
+  <div className={styles.actions}>
+   <button type="button" onClick={()=>{if(setAnalyticsChoice(true))setChoice("yes");}}>Accept</button>
+   <button type="button" onClick={()=>{if(setAnalyticsChoice(false))setChoice("no");}}>Only necessary</button>
+  </div>
+ </aside>;
 }

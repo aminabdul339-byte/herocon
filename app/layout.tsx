@@ -16,6 +16,7 @@ import "./herocon-flow.css";
 import "./noir-rose.css";
 import "./site-scroll-motion.css";
 import SiteScrollMotion from "@/components/SiteScrollMotion";
+import CatalogueReturnRestoration from "@/components/CatalogueReturnRestoration";
 import type {Metadata} from "next";
 import VisitorAnalytics from "@/components/VisitorAnalytics";
 import {CartProvider} from "@/components/CartProvider";
@@ -26,5 +27,5 @@ export const metadata:Metadata={
   metadataBase:new URL("https://herocon.store")
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en"><body><CartProvider><div className="hc-site">{children}<SiteScrollMotion/><Footer/></div></CartProvider><VisitorAnalytics /></body></html>;
+ return <html lang="en" data-scroll-behavior="smooth"><body><CatalogueReturnRestoration/><CartProvider><div className="hc-site">{children}<SiteScrollMotion/><Footer/></div></CartProvider><VisitorAnalytics /></body></html>;
 }
