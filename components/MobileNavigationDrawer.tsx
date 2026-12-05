@@ -31,18 +31,18 @@ export default function MobileNavigationDrawer({open,onClose,entries,accountLabe
  },[open]);
  return <dialog ref={dialog} id="sc-mobile-menu" className="hc-mobile-drawer" aria-labelledby="hc-mobile-drawer-title" data-state={open?"open":"closing"} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose()}}}>
   <div className="hc-mobile-drawer-header">
-   <div><h2 id="hc-mobile-drawer-title">Menu</h2></div>
+   <h2 id="hc-mobile-drawer-title" className="hc-drawer-wordmark" aria-label="Herocon menu">hero<span>con.</span></h2>
    <button ref={closeButton} type="button" className="hc-mobile-drawer-close" aria-label="Close menu" onClick={onClose}><MenuIcon name="close"/></button>
   </div>
   <nav aria-label="Mobile navigation" className="hc-mobile-drawer-links">
    {entries.map(entry=>{
-    const content=<><span className="hc-drawer-icon" data-icon={entry.icon}><MenuIcon name={entry.icon}/></span><span>{entry.label}</span><MenuIcon name="chevron"/></>;
+    const content=<><span className="hc-drawer-icon" data-icon={entry.icon}><MenuIcon name={entry.icon}/></span><span>{entry.label}</span></>;
     return entry.native?<a key={entry.href} href={entry.href} aria-current={entry.active?"page":undefined} onClick={onClose}>{content}</a>:<Link key={entry.href} href={entry.href} aria-current={entry.active?"page":undefined} onClick={onClose}>{content}</Link>;
    })}
   </nav>
   <div className="hc-mobile-drawer-bottom">
-   <Link href="/account" onClick={onClose}><span className="hc-drawer-icon" data-icon="account"><MenuIcon name="account"/></span><span>{accountLabel}</span></Link>
-   <Link href="/cart" onClick={onClose}><span className="hc-drawer-icon" data-icon="cart"><MenuIcon name="cart"/></span><span>Cart ({count})</span></Link>
+   <Link href="/cart" className="hc-drawer-cart" onClick={onClose} aria-label={"Shopping cart, "+count+" items"}><span className="hc-drawer-icon" data-icon="cart"><MenuIcon name="cart"/></span><span>Shopping cart</span><span className="hc-drawer-cart-count">{count}</span></Link>
+   <Link href="/account" className="hc-drawer-account" onClick={onClose}><span className="hc-drawer-icon" data-icon="account"><MenuIcon name="account"/></span><span className="hc-drawer-account-copy"><strong>{accountLabel}</strong><small>Your Herocon space</small></span></Link>
   </div>
  </dialog>;
 }
