@@ -45,3 +45,14 @@ html body .hc-site .hc-editorial-product-layout .gallery-main.hc-fit-photo>img{
  object-fit:contain;
  border-radius:inherit;
 }
+
+/* One-line catalogue titles across all shared product cards, including personal edits and recommendations. Keep full text in the link. */
+html body .hc-site .hc-refined-card .hc-card-info{min-width:0}
+html body .hc-site .hc-refined-card .hc-card-info h3{
+ display:block!important;min-width:0;max-width:100%;height:auto!important;min-height:0!important;
+ white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;
+ -webkit-line-clamp:unset!important;overflow-wrap:normal!important;word-break:normal;
+}
+html body .hc-site .hc-refined-card .hc-card-title-link{
+ display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;
+}
