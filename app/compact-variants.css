@@ -75,3 +75,15 @@ html body .hc-site .hc-collapsible-product-details>summary{font-size:inherit;let
 html body .hc-site .hc-collapsible-product-details>summary>.hc-product-details-display-heading{display:block;min-width:0;font-family:var(--hc-flow-font,"Avenir Next","Segoe UI",Arial,sans-serif);font-size:clamp(38px,5vw,64px);font-weight:650;font-style:normal;letter-spacing:-.045em;line-height:1.12;overflow-wrap:break-word}
 html body .hc-site .hc-personal-product-page .hc-collapsible-product-details>summary>.hc-product-details-display-heading{font-size:clamp(41px,4.5vw,62px);color:var(--ps-ink,#2e282d)}
 @media(max-width:600px){html body .hc-site .hc-collapsible-product-details>summary{padding:19px 0;gap:12px}}
+
+/* A title is a text disclosure, not a rounded shopping button. */
+html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-title>button{
+ appearance:none;box-sizing:border-box;border-radius:0!important;border:0!important;padding:0!important;
+ background:transparent!important;box-shadow:none!important;clip-path:none!important;max-width:100%;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-title>button.is-expanded{
+ white-space:normal!important;overflow:visible!important;text-overflow:clip;overflow-wrap:anywhere;
+ height:auto!important;max-height:none!important;
+}
+html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-title>button:focus-visible{outline:2px solid var(--nr-link,#805068);outline-offset:4px}
