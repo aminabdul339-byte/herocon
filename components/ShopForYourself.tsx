@@ -1,6 +1,7 @@
 import {ArrowIcon} from "@/components/ArrowIcon";
 import Link from "next/link";
 import ShopPersonalCard from "@/components/ShopPersonalCard";
+import CatalogueSnapshot from "@/components/CatalogueSnapshot";
 import {ShopAudienceIcon} from "@/components/ShopIcons";
 import {ratesDisclosure,type ShopFxRates} from "@/lib/shop-price";
 import {audienceProducts,type PersonalShopProduct} from "@/lib/personal-shop";
@@ -79,7 +80,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
       <span className="hc-self-category-title">{cat} <small>{categoryTotals.get(cat)?.toLocaleString("en-GB")}</small></span>
     </Link>)}
   </nav>
-  <div className="hc-self-results-caption hc-personal-catalogue-meta">
+  <CatalogueSnapshot key={JSON.stringify([audience,category,query,sort,page])}><div className="hc-self-results-caption hc-personal-catalogue-meta">
     <span><strong>{matching.length.toLocaleString("en-GB")} {matching.length===1?"product":"products"}</strong>{category!=="All"?" · "+category:""}{query?' · Search: "'+filters.q.trim()+'"':""}</span>
     {matching.length>0&&<span>Showing {((page-1)*PER_PAGE+1).toLocaleString("en-GB")}–{Math.min(page*PER_PAGE,matching.length).toLocaleString("en-GB")}</span>}
   </div>
@@ -90,7 +91,7 @@ export default async function ShopForYourself({filters,rates}:{filters:Filters;r
     {page>1?<Link href={href({page:page-1})}><ArrowIcon direction="left"/> Previous</Link>:<span className="is-disabled"><ArrowIcon direction="left"/> Previous</span>}
     <span>Page {page} of {pageCount}</span>
     {page<pageCount?<Link href={href({page:page+1})}>Next <ArrowIcon direction="right"/></Link>:<span className="is-disabled">Next <ArrowIcon direction="right"/></span>}
-  </nav>}
+  </nav>}</CatalogueSnapshot>
   <p className="hc-self-table-note">* All prices shown are GBP estimates. {ratesDisclosure(rates)} Original listings are independently hosted. Availability, authenticity, brand permissions, delivery and fees are not guaranteed; Herocon checkout is not live.</p>
  </section>;
 }

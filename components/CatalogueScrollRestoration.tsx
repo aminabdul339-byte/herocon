@@ -1,10 +1,11 @@
 "use client";
 import {useEffect} from "react";
+import {RETURN_KEY,catalogueRoute} from "@/components/CatalogueSnapshot";
 
-const KEY="heroconCatalogueReturn";
+const KEY=RETURN_KEY;
 const CARD_LINK=".hc-product-card a.hc-card-photo-link";
-type ReturnPoint={route:string;product:string;top:number;y:number};
-const route=()=>location.pathname+location.search+location.hash;
+type ReturnPoint={route:string;product:string;top:number;y:number;snapshotId:string};
+const route=catalogueRoute;
 const listing=()=>location.pathname==="/search"
  ?document.querySelector("main.sc-catalogue-page")
  :location.pathname==="/shop-for-yourself"
@@ -26,7 +27,7 @@ export function installCatalogueScrollRestoration(){
   const root=listing();
   if(!a||!card||!root?.contains(card)||a.origin!==location.origin||a.download||a.target&&a.target!=="_self")return;
   if(!/^\/(product|shop-for-yourself)\/[^/]+\/?$/.test(a.pathname))return;
-  const point:ReturnPoint={route:route(),product:destination(a),top:card.getBoundingClientRect().top,y:window.scrollY};
+  const point:ReturnPoint={route:route(),product:destination(a),top:card.getBoundingClientRect().top,y:window.scrollY,snapshotId:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)};
   // Merge, never replace, Next's own router history state.
   try{history.replaceState({...history.state,[KEY]:point},"");}catch{}
  };
