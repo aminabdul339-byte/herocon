@@ -42,3 +42,25 @@ html body .hc-site .hc-editorial-product-layout .buy-panel h1.hc-single-product-
 .hc-option-full-label p{font-size:12px;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
 .hc-selected-product-price+.hc-compact-stock{margin-top:-8px}
 @media(max-width:600px){.hc-option-pill.is-size{min-height:36px;min-width:36px;padding:6px 9px}.hc-compact-options{gap:13px}}
+
+/* Navigation controls occupy their own space, never cover product options. */
+.hc-option-rail-wrap{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+.hc-option-rail-wrap>.hc-option-rail{flex:1 1 auto;min-width:0;max-width:100%}
+.hc-option-rail.is-horizontal{padding-right:4px;scrollbar-width:none}
+.hc-option-rail.is-horizontal::-webkit-scrollbar{display:none}
+html body .hc-site .hc-option-rail-wrap .hc-option-next{position:static;transform:none;flex:0 0 22px;width:22px;height:22px;min-width:0;min-height:0;padding:2px;border:0;box-shadow:none;background:transparent;color:var(--nr-plum,#493443);border-radius:50%}
+.hc-option-rail-wrap .hc-option-next svg{width:14px;height:14px}
+@media(pointer:coarse){html body .hc-site .hc-option-rail-wrap .hc-option-next{display:none}}
+/* All thumbnails in one native horizontal rail. */
+html body .hc-site .hc-editorial-product-layout .thumbs.hc-all-gallery-thumbs{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;max-width:100%;min-width:0;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;scrollbar-color:var(--nr-border,#e3d7d8) transparent;padding:3px 3px 9px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+html body .hc-site .hc-editorial-product-layout .thumbs.hc-all-gallery-thumbs>button{flex:0 0 64px!important;min-width:64px!important;width:64px!important;height:64px!important;max-width:64px!important;padding:2px!important;overflow:hidden;scroll-snap-align:start;box-sizing:border-box;border-radius:10px!important}
+html body .hc-site .hc-editorial-product-layout .thumbs.hc-all-gallery-thumbs>button>img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.hc-open-product-details{background:none;border:0;padding:0;cursor:pointer}
+html body .hc-site .hc-collapsible-product-details{padding:0!important;margin-bottom:32px;scroll-margin-top:90px;border-bottom:1px solid var(--nr-border,#e3d7d8)}
+.hc-collapsible-product-details>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 0;color:var(--nr-noir,#211e22);font-size:17px;font-weight:600;cursor:pointer}
+.hc-collapsible-product-details>summary::-webkit-details-marker{display:none}
+.hc-collapsible-product-details>summary svg{width:19px;height:19px;flex:none}
+.hc-collapsible-product-details[open]>summary svg{transform:rotate(180deg)}
+.hc-product-details-content{padding:0 0 24px}
+.hc-detail-intro{font-size:13px;color:var(--nr-muted,#6e6067);margin:0 0 20px}
+@media(max-width:600px){html body .hc-site .hc-editorial-product-layout .thumbs.hc-all-gallery-thumbs>button{flex-basis:54px!important;min-width:54px!important;width:54px!important;height:54px!important;max-width:54px!important}.hc-collapsible-product-details>summary{font-size:15px;padding:17px 0}}
