@@ -69,3 +69,9 @@ html body .hc-site .hc-collapsible-product-details{padding:0!important;margin-bo
 html body .hc-site .hc-collapsible-product-details>summary{font-size:clamp(24px,2.5vw,34px);font-weight:650;letter-spacing:-.035em;padding:24px 0}
 html body .hc-site .hc-collapsible-product-details>summary svg{width:23px;height:23px}
 @media(max-width:600px){html body .hc-site .hc-collapsible-product-details>summary{font-size:23px;padding:19px 0}}
+
+/* Match the editorial recommendation heading, without changing disclosure behaviour. */
+html body .hc-site .hc-collapsible-product-details>summary{font-size:inherit;letter-spacing:normal;padding:24px 0;gap:20px;color:#2e282d}
+html body .hc-site .hc-collapsible-product-details>summary>.hc-product-details-display-heading{display:block;min-width:0;font-family:var(--hc-flow-font,"Avenir Next","Segoe UI",Arial,sans-serif);font-size:clamp(38px,5vw,64px);font-weight:650;font-style:normal;letter-spacing:-.045em;line-height:1.12;overflow-wrap:break-word}
+html body .hc-site .hc-personal-product-page .hc-collapsible-product-details>summary>.hc-product-details-display-heading{font-size:clamp(41px,4.5vw,62px);color:var(--ps-ink,#2e282d)}
+@media(max-width:600px){html body .hc-site .hc-collapsible-product-details>summary{padding:19px 0;gap:12px}}

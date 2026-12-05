@@ -256,7 +256,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    </aside>
   </section>
   <details ref={detailPanel} id="product-details" className="hc-product-detail-panel hc-collapsible-product-details">
-   <summary><span>Product details</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></summary>
+   <summary><span className="hc-product-details-display-heading">Product details</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></summary>
    <div className="hc-product-details-content">
    <p className="hc-detail-intro">Product information and images supplied by the marketplace seller, where available.</p>
    <div className="hc-product-detail-grid">
