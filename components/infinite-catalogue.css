@@ -6,3 +6,7 @@
 .hc-site .hc-infinite-fallback{min-height:44px;padding:7px 15px;border:1px solid var(--nr-border,#e3d7d8);background:var(--nr-ivory,#fffdfb);color:var(--nr-plum,#493443);border-radius:999px;font:600 12px Arial,sans-serif;cursor:pointer}
 .hc-infinite-fallback:disabled{opacity:.5;cursor:wait}
 @media(prefers-reduced-motion:reduce){.hc-infinite-spinner{animation:none}}
+
+/* Prevent native scroll anchoring and smooth scrolling during history restoration. */
+html[data-hc-catalogue-restoring="true"]{scroll-behavior:auto!important;overflow-anchor:none}
+html[data-hc-catalogue-restoring="true"] .hc-site :is(.sc-catalogue-page,.hc-self-v2):has([data-catalogue-restored="true"]) :is(.sc-results-grid,.hc-personal-grid){visibility:hidden}

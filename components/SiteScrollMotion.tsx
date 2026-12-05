@@ -1,6 +1,7 @@
 "use client";
 import {useEffect} from "react";
 import {usePathname} from "next/navigation";
+import {getCatalogueReturn} from "@/components/CatalogueReturnRestoration";
 
 const cardSelector=".sc-results-grid > .hc-product-card,.hc-personal-grid > .hc-product-card,.featured-grid > .hc-product-card,.catalogue-grid > .hc-product-card,.hc-plan-grid > .hc-plan-card,.hc-discovery-edits > .hc-discovery-edit";
 const editorialSelector=".hc-self-note,.hc-personal-related-heading,.section-head,.hc-contact-panel,.hc-plan-heading,.hc-legal-section > h2,.hc-sourcing-guide section[aria-labelledby] > div > h2,.hc-sourcing-guide section[aria-labelledby] > div > div:first-child > h2";
@@ -16,6 +17,7 @@ export default function SiteScrollMotion(){
  const pathname=usePathname();
  useEffect(()=>{
   if(!safePath(pathname))return;
+  const returning=Boolean(getCatalogueReturn())&&(pathname==="/search"||pathname==="/shop-for-yourself");
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   let main:HTMLElement|null=null;
   let pair:[HTMLElement,HTMLElement]|null=null;
@@ -29,7 +31,7 @@ export default function SiteScrollMotion(){
   const animations=new Map<HTMLElement,Animation>();
   const clamp=(n:number)=>Math.max(0,Math.min(1,n));
   const play=(el:HTMLElement,delay=0)=>{
-   if(typeof el.animate!=="function"||el.matches(":focus-within"))return;
+   if(returning||document.documentElement.dataset.hcCatalogueRestoring||typeof el.animate!=="function"||el.matches(":focus-within"))return;
    const compact=window.innerWidth<=760;
    const anim=el.animate([{opacity:.55,translate:"0 "+(compact?16:30)+"px"},{opacity:1,translate:"0 0"}],{duration:compact?420:620,delay,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
    animations.set(el,anim);
@@ -99,7 +101,7 @@ export default function SiteScrollMotion(){
    const heading=main.querySelector<HTMLElement>("h1");
    if(heading&&!seen.has(heading)){
     seen.add(heading);
-    if(!pair&&heading.getBoundingClientRect().top<window.innerHeight&&heading.getBoundingClientRect().bottom>0&&typeof heading.animate==="function"){
+    if(!returning&&!pair&&heading.getBoundingClientRect().top<window.innerHeight&&heading.getBoundingClientRect().bottom>0&&typeof heading.animate==="function"){
      const anim=heading.animate([{opacity:.8,translate:"0 8px"},{opacity:1,translate:"0 0"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
      animations.set(heading,anim);anim.onfinish=anim.oncancel=()=>animations.delete(heading);
     }
@@ -108,6 +110,8 @@ export default function SiteScrollMotion(){
    for(const el of candidates){
     if(seen.has(el))continue;
     seen.add(el);
+    // Product cards should appear at full opacity with no delayed entrance or geometry changes.
+    if(returning||el.matches(".sc-results-grid > .hc-product-card,.hc-personal-grid > .hc-product-card"))continue;
     const rect=el.getBoundingClientRect();
     if(rect.top>=window.innerHeight&&io){
      marked.add(el);io.observe(el);
