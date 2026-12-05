@@ -18,7 +18,7 @@ test("public buy now routes guests to signup and every signed-in customer to the
  assert.equal(productBuyNowDestination("authenticated"),"/cart");
  const fs=require("node:fs"),experience=fs.readFileSync("components/ProductExperience.tsx","utf8");
  assert.match(experience,/<ProductBuyNowLink className="hc-buy-now-button"/);
- assert.match(experience,/<div className="mobile-buy"[^\n]*<ProductBuyNowLink arrow/);
+ assert.doesNotMatch(experience,/<div className="mobile-buy"/);
  assert.match(experience,/ownerDirectBuy&&!browseOnly\?<button/);
  assert.doesNotMatch(experience,/>View original listing<\/a>/);
  const live=fs.readFileSync("components/HiobuyDiscovery.tsx","utf8");assert.match(live,/<ProductBuyNowLink className="hio-secondary"/);

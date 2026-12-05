@@ -295,7 +295,6 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    </div>
    </div>
   </details>
-  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span><ProductBuyNowLink arrow/></div>
  </>;
 }
 function Selector({label,value,items,set}:{label:string;value?:string;items:string[];set:(v:string)=>void}){
