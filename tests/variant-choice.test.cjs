@@ -59,3 +59,20 @@ test("same recorded price is legitimate and zero is retained",()=>{
  assert.deepEqual(recordedMoney(0,null),{amount:0,currency:"CNY"});
  assert.equal(recordedMoney(null,null),undefined);
 });
+
+const {compareSizes}=m.exports;
+test("clothing sizes use conventional smallest to largest order",()=>{
+ assert.deepEqual(["XL","M","XXS","L","S","XS","XXL","XXXL","4XL","XXXS"].sort(compareSizes),["XXXS","XXS","XS","S","M","L","XL","XXL","XXXL","4XL"]);
+ assert.deepEqual(["Size L","Size XS","Size M","Size S"].sort(compareSizes),["Size XS","Size S","Size M","Size L"]);
+});
+test("numeric shoes, rings and ranges use numerical rather than alphabetical order",()=>{
+ assert.deepEqual(["41","36","38.5","38","39","37"].sort(compareSizes),["36","37","38","38.5","39","41"]);
+ assert.deepEqual(["Size 11 finger circumference [52-53mm]","Size 8 finger circumference [48-49mm]"].sort(compareSizes),["Size 8 finger circumference [48-49mm]","Size 11 finger circumference [52-53mm]"]);
+ assert.deepEqual(["10-12","2-4","6-8"].sort(compareSizes),["2-4","6-8","10-12"]);
+});
+test("selector itself presents ordered sizes while preserving original IDs",()=>{
+ const choices=["XL","M","XS","S","L"].map((v,i)=>row(String(i),"Black",v));
+ const size=variantGroups(choices,choices[0])[1];
+ assert.deepEqual(size.options.map(o=>o.value),["XS","S","M","L","XL"]);
+ assert.equal(size.options[0].target,"2");
+});

@@ -37,6 +37,25 @@ export function variantPhoto(rows:VariantChoice[],active?:VariantChoice):string|
  const photos=[...new Set(rows.filter(row=>attrs.every(([name,value])=>choiceAttributes(row).get(name)===value)).map(row=>row.image).filter((v):v is string=>Boolean(v)))];
  return photos.length===1?photos[0]:undefined;
 }
+// Order sizes by their meaning, not alphabetical spelling. Never change the SKU value.
+function sizeOrder(value:string):{kind:number;first:number;last:number;system:string}{
+ const v=value.normalize("NFKC").trim().toUpperCase().replace(/^(?:SIZE\s*:?\s*)/,"");
+ const token=v.match(/^(?:(?:\d+X|X+)S|S|M|L|(?:\d+X|X+)L)(?=$|[\s(/,–—-])/);
+ if(token){
+  const s=token[0];
+  const count=(x:string)=>/^\d+X/.test(x)?Number.parseInt(x,10):x.split("X").length-1;
+  const rank=s==="S"?0:s==="M"?1:s==="L"?2:s.endsWith("S")?-count(s):2+count(s);
+  return {kind:0,first:rank,last:rank,system:""};
+ }
+ const n=v.match(/^(?:(EU|UK|US|CN|JP|AU)\s*)?(\d+(?:\.\d+)?)(?:\s*[-–—/]\s*(\d+(?:\.\d+)?))?(?=$|[\sA-Z([/])/);
+ if(n)return {kind:1,first:Number(n[2]),last:Number(n[3]??n[2]),system:n[1]||""};
+ if(/^(?:ONE SIZE|ONESIZE|FREE SIZE|OS|O\/S|STANDARD|均码|均碼)$/.test(v))return {kind:3,first:0,last:0,system:""};
+ return {kind:2,first:0,last:0,system:""};
+}
+export function compareSizes(a:string,b:string):number{
+ const x=sizeOrder(a),y=sizeOrder(b);
+ return x.kind-y.kind||(x.kind===1?x.system.localeCompare(y.system):0)||x.first-y.first||x.last-y.last||a.localeCompare(b,"en",{numeric:true,sensitivity:"base"});
+}
 export function variantGroups(rows:VariantChoice[],active?:VariantChoice){
  const prepared=rows.map(row=>({row,attrs:choiceAttributes(row)}));
  const selected=active?choiceAttributes(active):new Map<string,string>();
@@ -45,7 +64,7 @@ export function variantGroups(rows:VariantChoice[],active?:VariantChoice){
   const previous=names.slice(0,index);
   const values=[...new Set(prepared.map(p=>p.attrs.get(name)).filter((v):v is string=>Boolean(v)))];
   const sizeGroup=isSizeGroup(name);
-  if(sizeGroup)values.sort((a,b)=>compactOptionLabel(name,a).localeCompare(compactOptionLabel(name,b),undefined,{numeric:true}));
+  if(sizeGroup)values.sort(compareSizes);
   const displayName=name==="Colour"&&values.some(v=>/\b(?:carat|minute)[s]?\b/i.test(v))&&values.every(v=>/\bring\b/i.test(v))?"Stone option":name;
   const shortLabels=values.map(v=>compactOptionLabel(name,v));
   return {name:displayName,selected:selected.get(name),options:values.map((value,index)=>{

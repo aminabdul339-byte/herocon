@@ -1,7 +1,7 @@
 "use client";
 import {ArrowIcon} from "@/components/ArrowIcon";
 import CompactVariantSelector from "@/components/CompactVariantSelector";
-import {variantPhoto,recordedMoney,exactChoicePrice,type VariantChoice,type PricedChoice} from "@/lib/variant-choice";
+import {variantPhoto,recordedMoney,exactChoicePrice,compareSizes,type VariantChoice,type PricedChoice} from "@/lib/variant-choice";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
@@ -27,7 +27,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const {addItems,account,hydrated,refreshAccount}=useCart();
  const originalVariants=useMemo(()=>variantsFor(product),[product]);
  const colours=[...new Set([...(product.colours||[]),...originalVariants.map(v=>v.colour).filter((x):x is string=>!!x)])];
- const sizes=[...new Set([...(product.sizes||[]),...originalVariants.map(v=>v.size).filter((x):x is string=>!!x)])];
+ const sizes=[...new Set([...(product.sizes||[]),...originalVariants.map(v=>v.size).filter((x):x is string=>!!x)])].sort(compareSizes);
  const styles=[...new Set([...(product.styles||[]),...originalVariants.map(v=>v.style).filter((x):x is string=>!!x)])];
  const [colour,setColour]=useState(colours[0]),[size,setSize]=useState(sizes[0]),[style,setStyle]=useState(styles[0]);
  const [image,setImage]=useState(0),[badImages,setBadImages]=useState<string[]>([]);
@@ -236,7 +236,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · selected option price not recorded</p>}
     <div className="hc-buy-actions">
      <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>Add to cart</button>
-     {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(true)}>Buy now</button>:
+     {ownerDirectBuy&&!browseOnly?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
     {ownerDirectBuy&&marketplace&&<p className="hc-checkout-note" style={{fontWeight:700,color:"#31633e"}}>Owner Premium active. Test checkout only; no real charge.</p>}
@@ -295,7 +295,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    </div>
    </div>
   </details>
-  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span>{browseOnly?<button type="button" disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(false)}>Add to cart</button>:<ProductBuyNowLink arrow/>}</div>
+  <div className="mobile-buy"><span><b>{priceLabel}</b><small>Delivery calculated separately</small></span><ProductBuyNowLink arrow/></div>
  </>;
 }
 function Selector({label,value,items,set}:{label:string;value?:string;items:string[];set:(v:string)=>void}){
