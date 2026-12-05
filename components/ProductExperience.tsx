@@ -1,5 +1,7 @@
 "use client";
 import {ArrowIcon} from "@/components/ArrowIcon";
+import CompactVariantSelector from "@/components/CompactVariantSelector";
+import type {VariantChoice} from "@/lib/variant-choice";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
@@ -37,6 +39,8 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const [singleQuantity,setSingleQuantity]=useState(1);
  const [cartMessage,setCartMessage]=useState("");
  const [showFullDescription,setShowFullDescription]=useState(false);
+ const [showFullTitle,setShowFullTitle]=useState(false);
+ const [bulkOpen,setBulkOpen]=useState(false);
  const [fx,setFx]=useState<ForexRate|null>(initialFx||null);
 
  useEffect(()=>{
@@ -83,10 +87,23 @@ export default function ProductExperience({product,id,title,images,price,buckydr
  const cataloguePrice=price&&price!=="View marketplace price"?price:"Price to be confirmed";
  const recordedVariantPriceCNY=originalMatching?.priceCNY??product.priceCNY;
  const priceLabel=source?((gbpOnly||wholesale)&&!fx&&cataloguePrice!=="Price to be confirmed"&&!activeSku?cataloguePrice:source.variants.length>0&&!sourceVariant?"Option unavailable":
-  activeSku&&sourceVariant?.price!=null?dualPrice(sourceVariant.price):priceRange||
+  sourceVariant?.price!=null?dualPrice(sourceVariant.price):priceRange||
   (priceCNY!=null?dualPrice(priceCNY):cataloguePrice)):
-  cataloguePrice;
+  recordedVariantPriceCNY!=null?dualPrice(recordedVariantPriceCNY):originalMatching?.price!=null?formatGBP(originalMatching.price):cataloguePrice;
  const {conflict:stockConflict,outOfStock}=supplierAvailability(source);
+ const compactRows=useMemo<VariantChoice[]>(()=>previewOnly?possibleOptions.map(v=>({key:v.key,label:v.label,image:v.image,available:!outOfStock,attributes:v.attributes})):
+ matchingSkus.map(v=>({key:v.skuCode,label:v.title,image:v.image,available:!outOfStock&&v.stock!==0,attributes:v.options})),[previewOnly,possibleOptions,matchingSkus,outOfStock]);
+ const compactActive=previewOnly?activePreview?.key:sourceVariant?.skuCode;
+ const compactAvailable=previewOnly?!outOfStock:Boolean(sourceVariant&&sourceVariant.stock!==0&&!outOfStock);
+ const activeQuantity=compactActive?quantities[compactActive]||0:0;
+ function selectCompact(key:string){
+  setActiveSku(key);setImage(0);setCartMessage("");
+  if(!wholesale){setQuantities({});setSingleQuantity(1);}
+ }
+ function changeCompactQuantity(delta:number){
+  if(wholesale&&compactActive){if(previewOnly)updatePreviewQuantity(compactActive,delta);else updateQuantity(compactActive,delta);return;}
+  setSingleQuantity(old=>Math.max(1,Math.min(999,sourceVariant?.stock??999,old+delta)));
+ }
  const detailImages=(customProductPath?.startsWith("/shop-for-yourself/")?[...(product.detailImages||[]),...(source?.detailImages||[])]:source?.detailImages?.length?source.detailImages:product.detailImages||[])
    .filter((url,i,all)=>all.indexOf(url)===i);
  const skuOptions=new Map<string,Set<string>>();
@@ -137,15 +154,16 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   const common={productId:id,productPath,title,image:gallery[chosenIndex]||product.imageUrl,marketplaceUrl:listing,domesticFreightCny:source?.chinaDomesticFreight??null};
   let rows:CartItem[]=[];
   if(previewOnly){
-   rows=planningCartRows(common,possibleOptions,quantities,activePreview,product.priceGBP??null);
+   const chosenQuantities=wholesale?quantities:activePreview?{[activePreview.key]:singleQuantity}:{};
+   rows=planningCartRows(common,possibleOptions,chosenQuantities,activePreview,product.priceGBP??null);
   }else if(source&&source.variants.length>0){
-   const chosen=selectedRows.length?selectedRows:(sourceVariant&&sourceVariant.stock!==0?[sourceVariant]:[]);
+   const chosen=wholesale&&selectedRows.length?selectedRows:(sourceVariant&&sourceVariant.stock!==0?[sourceVariant]:[]);
    rows=chosen.map(variant=>({
     ...common,
     key:listing+"::"+variant.skuCode,
     skuCode:variant.skuCode,
     variant:variant.options.map(p=>p.name+": "+p.value).join(" / ")||variant.title,
-    quantity:selectedRows.length?quantities[variant.skuCode]:1,
+    quantity:wholesale?(selectedRows.length?quantities[variant.skuCode]:1):Math.max(1,Math.min(singleQuantity,variant.stock??999,999)),
     unitPrice:variant.price??source.offerPrice??source.listPrice,
     currency:"CNY" as const
    }));
@@ -205,15 +223,27 @@ export default function ProductExperience({product,id,title,images,price,buckydr
    </div>
    <aside className="buy-panel">
     <p className="eyebrow">{product.category||"Product details"}</p>
-    <h1>{title}</h1>
-    <div className="product-price">{priceLabel}</div>
+    <h1 className="hc-single-product-title"><button type="button" title={title} aria-expanded={showFullTitle} onClick={()=>setShowFullTitle(v=>!v)} className={showFullTitle?"is-expanded":""}>{title}</button></h1>
+
     {outOfStock&&<p className="hc-source-unverified" role="status">Supplier reports unavailable</p>}
     <div className="hc-seller-row">
      <span className="supplier-title">{product.sourceMarketplace||source?.marketplace||"Marketplace"}{sellerName?" · "+sellerName:""}</span>
      {listing&&<a className="hc-direct-link" href={listing} target="_blank" rel="noopener noreferrer">Original listing <ExternalArrowIcon/></a>}
     </div>
     {!previewOnly&&source&&source.variants.length===0&&<p className="hc-source-unverified" role="status">No supplier options recorded. You can still plan this item in your cart.</p>}
-    {possibleOptions.length>0?<div className="sc-supplier-variant-area">
+    {compactRows.length>0&&<div className="hc-compact-variant-area">
+      <CompactVariantSelector rows={compactRows} activeKey={compactActive} onSelect={selectCompact}/>
+      <div className="hc-compact-quantity"><span>{wholesale?"Selected quantity":"Quantity"}</span><div className="sc-sku-qty">
+       <button type="button" aria-label="Decrease quantity" onClick={()=>changeCompactQuantity(-1)} disabled={wholesale?activeQuantity===0:singleQuantity<=1}>−</button>
+       <output>{wholesale?activeQuantity:singleQuantity}</output>
+       <button type="button" aria-label="Increase quantity" onClick={()=>changeCompactQuantity(1)} disabled={!compactAvailable||(wholesale?activeQuantity:singleQuantity)>=Math.min(999,previewOnly?999:sourceVariant?.stock??999)}>+</button>
+      </div></div>
+      <p className="hc-compact-stock">{previewOnly?"Supplier options recorded · availability not verified":sourceVariant?.stock===0?"Out of stock":sourceVariant?.stock==null?"Stock not confirmed":sourceVariant.stock+" recorded in stock"}</p>
+      {!previewOnly&&source?.source==="hiobuy"&&source.variantCompleteness==="missing_ids"&&<p className="hc-compact-stock">Only recorded supplier options are shown; availability may need confirmation.</p>}
+      {wholesale&&<button className="hc-bulk-options-toggle" type="button" aria-expanded={bulkOpen} onClick={()=>setBulkOpen(v=>!v)}>{bulkOpen?"Hide bulk quantities":"Order multiple sizes or styles"} <ArrowIcon direction={bulkOpen?"up":"down"}/></button>}
+      {wholesale&&selectedRows.length>0&&!bulkOpen&&<p className="hc-compact-stock">{totalUnits} units selected · {hasUnknownPrice?"Price on request":dualPrice(subtotal)}{minOrder!=null?" · Seller minimum "+minOrder:""}</p>}
+    </div>}
+    {compactRows.length>0?(wholesale&&bulkOpen?(possibleOptions.length>0?<div className="sc-supplier-variant-area">
       <div className="sc-sku-heading"><strong>Choose your options</strong><span>{possibleOptions.length.toLocaleString()} {possibleOptions[0].attributes.length>1?"possible combinations":"options"}</span></div>
       <div className="sc-sku-list" role="region" aria-label="Product variants — scroll to browse all options" tabIndex={0}>
        {possibleOptions.map(v=>{
@@ -260,14 +290,15 @@ export default function ProductExperience({product,id,title,images,price,buckydr
        })}
       </div>
       {selectedRows.length>0&&<div className="sc-sku-summary"><div><strong>{totalUnits} selected</strong><span>{minOrder==null?"Minimum order not recorded":totalUnits<minOrder?"Seller minimum: "+minOrder+" units":"Seller minimum met"}</span></div><div><strong>{hasUnknownPrice?"Price on request":dualPrice(subtotal)}</strong><span>Product subtotal</span></div></div>}
-    </div>:<>
-      <Selector label="COLOUR" value={colour} items={colours} set={value=>{setColour(value);setCartMessage("");}}/>
-      <Selector label="SIZE" value={size} items={sizes} set={value=>{setSize(value);setCartMessage("");}}/>
-      <Selector label="STYLE" value={style} items={styles} set={value=>{setStyle(value);setCartMessage("");}}/>
+    </div>:null):null):<>
+      <Selector label="COLOUR" value={colour} items={colours} set={value=>{setColour(value);setImage(0);setCartMessage("");}}/>
+      <Selector label="SIZE" value={size} items={sizes} set={value=>{setSize(value);setImage(0);setCartMessage("");}}/>
+      <Selector label="STYLE" value={style} items={styles} set={value=>{setStyle(value);setImage(0);setCartMessage("");}}/>
       <div className="hc-simple-quantity"><span>Quantity</span><div className="sc-sku-qty"><button type="button" onClick={()=>setSingleQuantity(Math.max(1,singleQuantity-1))} disabled={singleQuantity<=1}>−</button><output>{singleQuantity}</output><button type="button" onClick={()=>setSingleQuantity(Math.min(999,singleQuantity+1))}>+</button></div></div>
     </>}
+    <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>
     <div className="hc-buy-actions">
-     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"}>Add to cart</button>
+     <button type="button" className="hc-add-cart-button" onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(!wholesale&&compactRows.length>0&&!compactAvailable)}>Add to cart</button>
      {browseOnly?<a className="hc-buy-now-button" href={listing!} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>View original listing</a>:ownerDirectBuy?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
