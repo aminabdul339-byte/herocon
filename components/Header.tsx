@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import MobileNavigationDrawer from "@/components/MobileNavigationDrawer";
 import {useEffect,useState,useRef} from "react";
 import {usePathname} from "next/navigation";
 import {useCart} from "@/components/CartProvider";
@@ -7,20 +8,7 @@ function NavArrow(){return <svg aria-hidden="true" width="16" height="16" viewBo
 export default function Header(){
   const [open,setOpen]=useState(false);
   const pathname=usePathname();
-  const mobileMenuRef=useRef<HTMLElement>(null);
   const menuToggleRef=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{
-    if(!open)return;
-    const dismissOutside=(event:MouseEvent)=>{
-      const target=event.target;
-      if(!(target instanceof Node)||mobileMenuRef.current?.contains(target)||menuToggleRef.current?.contains(target))return;
-      setOpen(false);
-      // A tap on the page dismisses the menu rather than activating a product underneath.
-      if(!(target instanceof Element)||!target.closest(".sc-header a")){event.preventDefault();event.stopPropagation();}
-    };
-    document.addEventListener("click",dismissOutside,true);
-    return()=>document.removeEventListener("click",dismissOutside,true);
-  },[open]);
   // Keep the mobile navigation in sync with route and viewport changes.
   useEffect(()=>{setOpen(false);},[pathname]);
   useEffect(()=>{
@@ -65,8 +53,13 @@ export default function Header(){
           </button>
         </div>
       </div>
-      {open&&<nav ref={mobileMenuRef} id="sc-mobile-menu" className="sc-mobile-menu" aria-label="Mobile navigation">{links.map(([label,url])=>isCatalogue(url)?<a key={url} href={catalogueTop(url)} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></a>:<Link key={url} href={url} aria-current={(pathname===url||(url==="/search"&&(pathname.startsWith("/category/")||pathname.startsWith("/product/")||pathname==="/start-a-business")))?"page":undefined} onClick={()=>setOpen(false)}>{label}<NavArrow/></Link>)}<Link href="/find-product" onClick={()=>setOpen(false)}>Product Finder <NavArrow/></Link><Link href="/cart" onClick={()=>setOpen(false)}>Cart ({count}) <NavArrow/></Link><Link href="/account" onClick={()=>setOpen(false)}>{account.status==="authenticated"?"My account":"Sign in / Join free"} <NavArrow/></Link></nav>}
     </header>
-    {open&&<div className="hc-motion-menu-backdrop" aria-hidden="true" onClick={()=>setOpen(false)}/>}
+    <MobileNavigationDrawer open={open} onClose={()=>setOpen(false)} count={count} accountLabel={account.status==="authenticated"?"My account":"Sign in / Join free"} entries={[
+      {label:"Home",href:"/",icon:"home",active:pathname==="/"},
+      {label:"Source for your business",href:catalogueTop("/search"),icon:"business",native:true,active:pathname==="/search"||pathname.startsWith("/product/")||pathname.startsWith("/category/")||pathname==="/start-a-business"},
+      {label:"Shop for yourself",href:catalogueTop("/shop-for-yourself"),icon:"shop",native:true,active:pathname.startsWith("/shop-for-yourself")},
+      {label:"Product Finder",href:"/find-product",icon:"search",active:pathname==="/find-product"},
+      {label:"How sourcing works",href:"/how-it-works",icon:"help",active:pathname==="/how-it-works"}
+    ]}/>
   </>;
 }

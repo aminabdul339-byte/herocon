@@ -195,7 +195,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
   }
   if(!hydrated){setCartMessage("Your cart is loading. Please try again.");return;}
   addItems(rows);
-  setAddedFeedback(Date.now());
+  if(!buyNow)setAddedFeedback(Date.now());
   setCartMessage(rows.length===1?"Added to your cart.":"Selected options added to your cart.");
   if(buyNow)router.push("/cart");
  }
@@ -243,7 +243,7 @@ export default function ProductExperience({product,id,title,images,price,buckydr
     </>}
     <div className="product-price hc-selected-product-price" aria-live="polite">{priceLabel}</div>{referenceOnly&&<p className="hc-compact-stock">Listing reference · selected option price not recorded</p>}
     <div className="hc-buy-actions">
-     <button type="button" className="hc-add-cart-button" data-hc-added={addedFeedback&&cartMessage.includes("Added")?"true":undefined} onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>{addedFeedback&&cartMessage.includes("Added")?<><svg className="hc-cart-confirm-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m4 10 4 4 8-8"/></svg> Added to cart</>:"Add to cart"}</button>
+     <button type="button" className="hc-add-cart-button" data-hc-added={addedFeedback&&cartMessage.includes("Added")?"true":undefined} onClick={()=>handleCart(false)} disabled={outOfStock||!listing||!hydrated||account.status==="checking"||(compactRows.length>0&&!compactAvailable)}>{addedFeedback&&cartMessage.includes("Added")?<><svg className="hc-cart-confirm-icon" key={addedFeedback} aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m4 10 4 4 8-8"/></svg> Added to cart</>:"Add to cart"}</button>
      {ownerDirectBuy&&!browseOnly?<button type="button" className="hc-buy-now-button" disabled={outOfStock||stockConflict||!marketplace||(compactRows.length>0&&!compactAvailable)} onClick={()=>void handleCart(true)}>Buy now</button>:
       <ProductBuyNowLink className="hc-buy-now-button" style={{display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}/>}
     </div>
